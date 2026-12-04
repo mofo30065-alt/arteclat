@@ -10,6 +10,7 @@ import {
   applyFilters,
   facetCounts,
   isRefined,
+  mixPrices,
   packRows,
   pageNumbers,
   paginate,
@@ -149,10 +150,51 @@ describe("tri et pagination (9.2)", () => {
     expect(sortRows([a, b, c], "dimensions").map((x) => x.slug)).toEqual(["c", "a", "b"]);
   });
 
-  it("pertinence : disponibles d'abord, puis ordre manuel, puis les plus récentes", () => {
+  it("pertinence : disponibles d'abord, puis ordre manuel, puis gammes de prix mélangées", () => {
     const x = item({ slug: "x", position: 2, publishedAt: 99 });
     const y = item({ slug: "y", position: 1, publishedAt: 1 });
     expect(sortRows([c, x, y], "pertinence").map((r) => r.slug)).toEqual(["y", "x", "c"]);
+  });
+
+  it("pertinence : les gammes de prix sont mélangées, même si l'import les a groupées", () => {
+    // 40 éditions à 60 € importées en dernier, puis 40 œuvres de 300 € à 12 000 €.
+    const cheap = Array.from({ length: 40 }, (_, i) =>
+      item({ slug: `ed-${i}`, priceCents: 6_000, publishedAt: 1000 + i, artist: "photo" }),
+    );
+    const others = Array.from({ length: 40 }, (_, i) =>
+      item({
+        slug: `t-${i}`,
+        priceCents: 30_000 + i * 30_000,
+        publishedAt: i,
+        artist: `a${i % 5}`,
+      }),
+    );
+    const sorted = sortRows([...cheap, ...others], "pertinence");
+    expect(sorted).toHaveLength(80);
+    expect(new Set(sorted.map((r) => r.slug)).size).toBe(80);
+    // Sur la première page, chaque groupe de 8 mêle des œuvres à 60 € et des œuvres plus chères
+    // (les dernières pages, une fois les gammes hautes épuisées, gardent les tirages restants).
+    for (let i = 0; i < 48; i += 8) {
+      const prices = sorted.slice(i, i + 8).map((r) => r.priceCents);
+      expect(prices.some((p) => p === 6_000)).toBe(true);
+      expect(Math.max(...prices)).toBeGreaterThan(6_000);
+    }
+    // Gammes logarithmiques de 60 € à 12 000 € : < 228 €, < 866 €, < 3 284 €, au-delà.
+    // Le premier tour prend une œuvre dans chacune des 4 gammes.
+    const band = (p: number) => (p < 22_800 ? 0 : p < 86_600 ? 1 : p < 328_400 ? 2 : 3);
+    expect(new Set(sorted.slice(0, 4).map((r) => band(r.priceCents))).size).toBe(4);
+    // Ordre stable d'un affichage à l'autre (pagination fiable).
+    expect(sortRows([...others, ...cheap].reverse(), "pertinence").map((r) => r.slug)).toEqual(
+      sorted.map((r) => r.slug),
+    );
+  });
+
+  it("mélange : évite deux œuvres du même artiste à la suite quand c'est possible", () => {
+    const rows = Array.from({ length: 24 }, (_, i) =>
+      item({ slug: `m-${i}`, priceCents: (i + 1) * 10_000, artist: i % 3 === 0 ? "x" : `y${i}` }),
+    );
+    const out = mixPrices(rows);
+    for (let i = 1; i < out.length; i++) expect(out[i]!.artist === out[i - 1]!.artist).toBe(false);
   });
 
   it("48 œuvres par page, page hors limites ramenée à la dernière", () => {

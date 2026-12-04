@@ -192,12 +192,109 @@ export type SortableRow = FacetRow & {
 
 const statusRank = { available: 0, reserved: 1, sold: 2 } as const;
 
+/** Empreinte stable d'une chaîne (FNV-1a 32 bits) : même ordre à chaque affichage. */
+function hash(s: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+  return h >>> 0;
+}
+
+/**
+ * Ordre stable d'une gamme, où les œuvres d'un même artiste sont réparties régulièrement
+ * (un artiste à 8 œuvres sur 24 en occupe une place sur trois, pas les 8 dernières).
+ */
+function spreadArtists<T extends SortableRow>(tier: T[]): T[] {
+  const byArtist = new Map<string, T[]>();
+  for (const r of [...tier].sort(
+    (a, b) => hash(a.slug) - hash(b.slug) || a.slug.localeCompare(b.slug),
+  )) {
+    const list = byArtist.get(r.artist);
+    if (list) list.push(r);
+    else byArtist.set(r.artist, [r]);
+  }
+  const keyed: { r: T; key: number }[] = [];
+  for (const [artist, list] of byArtist) {
+    const offset = (hash(artist) % 1000) / 1000 / list.length;
+    list.forEach((r, j) => keyed.push({ r, key: j / list.length + offset }));
+  }
+  return keyed.sort((a, b) => a.key - b.key || hash(a.r.slug) - hash(b.r.slug)).map((x) => x.r);
+}
+
+/** Nombre de gammes de prix alternées dans l'ordre « Pertinence ». */
+const PRICE_TIERS = 4;
+
+/**
+ * Mélange les gammes de prix (D41). L'écart entre le prix le plus bas et le plus haut de la
+ * collection est découpé en 4 gammes sur une échelle logarithmique (pour tout le catalogue :
+ * environ 40–150 €, 150–580 €, 580–2 200 €, 2 200–8 500 €), puis on puise une œuvre dans chaque
+ * gamme à tour de rôle, dans un ordre qui varie d'un tour à l'autre. Les premières pages montrent
+ * donc tous les niveaux de prix, même si la moitié du catalogue coûte moins de 100 €.
+ * Dans une gamme, l'ordre est stable mais sans lien avec la date d'import, et on évite deux
+ * œuvres du même artiste à la suite quand c'est possible.
+ */
+export function mixPrices<T extends SortableRow>(rows: T[]): T[] {
+  if (rows.length < 3) return rows;
+  let min = Infinity;
+  let max = 0;
+  for (const r of rows) {
+    min = Math.min(min, r.priceCents);
+    max = Math.max(max, r.priceCents);
+  }
+  const span = min > 0 && max / min >= 1.5 ? Math.log(max / min) : 0;
+  const buckets: T[][] = Array.from({ length: PRICE_TIERS }, () => []);
+  for (const r of rows) {
+    const t = span ? Math.floor((PRICE_TIERS * Math.log(r.priceCents / min)) / span) : 0;
+    buckets[Math.min(PRICE_TIERS - 1, Math.max(0, t))]!.push(r);
+  }
+  const tiers = buckets.filter((b) => b.length).map(spreadArtists);
+
+  const out: T[] = [];
+  for (let round = 0; out.length < rows.length; round++) {
+    const pending = tiers
+      .map((_, i) => i)
+      .filter((i) => tiers[i]!.length)
+      .sort((a, b) => hash(`${round}:${a}`) - hash(`${round}:${b}`));
+    while (pending.length) {
+      const prev = out[out.length - 1]?.artist;
+      // Prochaine gamme du tour qui propose un autre artiste (parmi ses 12 suivantes), sinon la première.
+      let pick = { slot: 0, k: 0 };
+      for (let slot = 0; slot < pending.length; slot++) {
+        const k = tiers[pending[slot]!]!.slice(0, 12).findIndex((r) => r.artist !== prev);
+        if (k >= 0) {
+          pick = { slot, k };
+          break;
+        }
+      }
+      const [tier] = pending.splice(pick.slot, 1);
+      out.push(tiers[tier!]!.splice(pick.k, 1)[0]!);
+    }
+  }
+  return out;
+}
+
+/** Ordre « Pertinence » : disponibles d'abord, ordre manuel, puis gammes de prix mélangées. */
+function relevance<T extends SortableRow>(rows: T[]): T[] {
+  const groups = new Map<string, T[]>();
+  for (const r of rows) {
+    const key = `${statusRank[r.status]}:${r.position}`;
+    const g = groups.get(key);
+    if (g) g.push(r);
+    else groups.set(key, [r]);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => {
+      const [sa, pa] = a.split(":").map(Number);
+      const [sb, pb] = b.split(":").map(Number);
+      return sa! - sb! || pa! - pb!;
+    })
+    .flatMap(([, g]) => mixPrices(g));
+}
+
 export function sortRows<T extends SortableRow>(rows: T[], sort: Sort): T[] {
+  if (sort === "pertinence") return relevance(rows);
   const bySlug = (a: T, b: T) => a.slug.localeCompare(b.slug);
   const newest = (a: T, b: T) => b.publishedAt - a.publishedAt || bySlug(a, b);
-  const cmp: Record<Sort, (a: T, b: T) => number> = {
-    pertinence: (a, b) =>
-      statusRank[a.status] - statusRank[b.status] || a.position - b.position || newest(a, b),
+  const cmp: Record<Exclude<Sort, "pertinence">, (a: T, b: T) => number> = {
     nouveautes: newest,
     "prix-croissant": (a, b) => a.priceCents - b.priceCents || bySlug(a, b),
     "prix-decroissant": (a, b) => b.priceCents - a.priceCents || bySlug(a, b),

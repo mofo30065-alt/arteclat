@@ -172,7 +172,7 @@ Le catalogue public (environ 900 œuvres, sans les textes) est lu une fois, mis 
 
 ### D37. Règles d'affichage des collections
 - **« En stock uniquement »** masque les œuvres **vendues**. Une œuvre **réservée** reste visible avec le badge « RÉSERVÉE » : elle peut revenir en vente, et la fiche propose « Être prévenu ».
-- **Tri « Pertinence »** : œuvres disponibles d'abord, puis réservées, puis vendues ; ensuite l'ordre manuel de la collection (`artwork_categories.position`), puis les plus récentes.
+- **Tri « Pertinence »** : œuvres disponibles d'abord, puis réservées, puis vendues ; ensuite l'ordre manuel de la collection (`artwork_categories.position`), puis les gammes de prix mélangées (D41).
 - **Prix « à partir de »** pour les photographies vendues en plusieurs formats (D14). Le filtre de prix porte sur ce prix minimal.
 - **Facettes** : une facette qui n'a qu'une seule valeur dans la collection n'est pas affichée (ex. « Artiste » sur une page d'artiste).
 - **URL** : `?taille=grand&prix=500-1500&stock=tout&tri=prix-croissant&page=2`. Les combinaisons de filtres et les tris sont en `noindex, follow` ; les pages 2, 3… sans filtre restent indexables. La densité de grille est une préférence du visiteur, gardée dans son navigateur, pas dans l'URL.
@@ -187,3 +187,7 @@ Pages 404 en français (`app/not-found.tsx`, `app/(site)/not-found.tsx`). Pour u
 
 ### D40. Collections d'artistes arrivés avec la 2e vague
 Dugudus et Katsuko Kuroya avaient été créés comme collections vides et masquées (D19), avant l'arrivée de leurs œuvres (D25). L'import des images du site convertit désormais une telle collection en collection d'artiste visible dès que l'artiste a des œuvres. Les deux collections sont réactivées, ainsi que les entrées d'accueil qui y renvoient.
+
+### D41. « Tout voir » : un mélange de toutes les gammes de prix
+Demande du propriétaire : en ouvrant une collection (« Tout voir », « Voir toutes les œuvres »), le visiteur doit voir d'emblée des œuvres de tous les prix, pas une page entière d'éditions à 60 €. Avant ce changement, l'ordre par défaut suivait la date d'import, et la dernière vague importée (des tirages à 60–75 €) occupait toute la première page de « Toutes les œuvres ».
+L'ordre « Pertinence » (par défaut) découpe désormais l'écart de prix de la collection en 4 gammes sur une échelle logarithmique (pour tout le catalogue : environ 40–150 €, 150–580 €, 580–2 200 €, 2 200–8 500 €), puis puise une œuvre dans chaque gamme à tour de rôle, dans un ordre qui change à chaque tour. Des gammes de même effectif auraient laissé la moitié de chaque page aux tirages de moins de 100 € (404 œuvres disponibles sur 797). Les gammes hautes, moins fournies, s'épuisent après quelques pages : les dernières pages contiennent surtout des éditions abordables. Il évite aussi deux œuvres du même artiste à la suite quand c'est possible. L'ordre est stable (calculé à partir du slug, pas au hasard), ce qui garde la pagination fiable. L'ordre manuel d'une collection reste prioritaire, les réservées et les vendues restent après les disponibles, et « Nouveautés » garde l'ordre chronologique. Les tris explicites (prix, nouveautés, dimensions) sont inchangés.
