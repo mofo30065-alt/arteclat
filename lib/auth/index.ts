@@ -22,3 +22,15 @@ export async function getAdmin(): Promise<AdminUser | null> {
   if (profile?.role !== "admin") return null;
   return { id: data.claims.sub, email: (data.claims.email as string | undefined) ?? null };
 }
+
+export type Customer = { id: string; email: string };
+
+/** Client connecté (espace client), ou null. JWT vérifié par getClaims. */
+export async function getCustomer(): Promise<Customer | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  const sub = data?.claims?.sub;
+  const email = data?.claims?.email;
+  if (error || !sub || typeof email !== "string") return null;
+  return { id: sub, email };
+}

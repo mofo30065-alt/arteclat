@@ -1,3 +1,4 @@
+import { pdfResponse } from "@/lib/order/pdf-response";
 import { loadOrderWithToken, ensureProforma } from "@/lib/order/server";
 
 /**
@@ -14,13 +15,5 @@ export async function GET(
   if (!loaded) return new Response("Commande introuvable.", { status: 404 });
 
   const pdf = await ensureProforma(loaded);
-  return new Response(new Uint8Array(pdf), {
-    headers: {
-      "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="proforma-${loaded.order.number}.pdf"`,
-      "Cache-Control": "private, no-store",
-      "Referrer-Policy": "same-origin",
-      "X-Robots-Tag": "noindex",
-    },
-  });
+  return pdfResponse(pdf, `proforma-${loaded.order.number}.pdf`);
 }

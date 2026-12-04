@@ -10,6 +10,7 @@ export type Database = {
     Tables: {
       artist_follows: {
         Row: {
+          last_notified_at: string | null;
           artist_id: string;
           created_at: string;
           email: string;
@@ -17,12 +18,14 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          last_notified_at?: string | null;
           artist_id: string;
           created_at?: string;
           email: string;
           user_id?: string | null;
         };
         Update: {
+          last_notified_at?: string | null;
           artist_id?: string;
           created_at?: string;
           email?: string;
@@ -916,6 +919,9 @@ export type Database = {
       orders: {
         Row: {
           accepted_terms_at: string;
+          certificate_paths: Json | null;
+          refunded_at: string | null;
+          refunded_cents: number;
           access_token: string;
           amount_received_cents: number;
           billing_address: NonNullable<Json>;
@@ -958,6 +964,9 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           accepted_terms_at: string;
+          certificate_paths?: Json | null;
+          refunded_at?: string | null;
+          refunded_cents?: number;
           access_token?: string;
           amount_received_cents?: number;
           billing_address: NonNullable<Json>;
@@ -999,6 +1008,9 @@ export type Database = {
         };
         Update: {
           accepted_terms_at?: string;
+          certificate_paths?: Json | null;
+          refunded_at?: string | null;
+          refunded_cents?: number;
           access_token?: string;
           amount_received_cents?: number;
           billing_address?: NonNullable<Json>;
@@ -1435,6 +1447,48 @@ export type Database = {
       };
     };
     Functions: {
+      add_order_note: { Args: { p_body: string; p_order_id: string }; Returns: undefined };
+      claim_my_orders: { Args: Record<PropertyKey, never>; Returns: number };
+      extend_reservation: {
+        Args: { p_days: number; p_order_id: string };
+        Returns: Database["public"]["Tables"]["orders"]["Row"];
+      };
+      mark_order_delivered: {
+        Args: { p_delivered_on?: string; p_order_id: string };
+        Returns: Database["public"]["Tables"]["orders"]["Row"];
+      };
+      mark_order_preparing: {
+        Args: { p_order_id: string };
+        Returns: Database["public"]["Tables"]["orders"]["Row"];
+      };
+      queue_artist_digests: { Args: { p_now?: string }; Returns: number };
+      reactivate_order: {
+        Args: { p_order_id: string };
+        Returns: Database["public"]["Tables"]["orders"]["Row"];
+      };
+      refund_order: {
+        Args: {
+          p_amount_cents: number;
+          p_note?: string;
+          p_order_id: string;
+          p_refunded_on?: string;
+          p_restock?: boolean;
+        };
+        Returns: Database["public"]["Tables"]["orders"]["Row"];
+      };
+      send_payment_reminder: {
+        Args: { p_order_id: string };
+        Returns: Database["public"]["Tables"]["orders"]["Row"];
+      };
+      ship_order: {
+        Args: {
+          p_carrier: string;
+          p_order_id: string;
+          p_tracking_number: string;
+          p_tracking_url?: string;
+        };
+        Returns: Database["public"]["Tables"]["orders"]["Row"];
+      };
       cancel_order: {
         Args: { p_order_id: string; p_reason?: string };
         Returns: {

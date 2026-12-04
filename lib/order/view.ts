@@ -37,6 +37,18 @@ export type OrderRow = {
   reserved_until: string;
   customer_note: string | null;
   created_at: string;
+  // Vie de la commande (phase 8) : absents des lectures qui n'en ont pas besoin.
+  invoice_number?: string | null;
+  paid_at?: string | null;
+  shipped_at?: string | null;
+  delivered_at?: string | null;
+  cancelled_at?: string | null;
+  cancel_reason?: string | null;
+  carrier?: string | null;
+  tracking_number?: string | null;
+  tracking_url?: string | null;
+  refunded_cents?: number;
+  refunded_at?: string | null;
 };
 
 export type OrderItemRow = {
@@ -58,6 +70,7 @@ type Snapshot = {
   kind?: "unique" | "edition";
   edition_size?: number | null;
   edition_number?: string | null;
+  certificate_number?: string | null;
   image_path?: string | null;
   variant_label?: string | null;
 };
@@ -75,6 +88,12 @@ export type OrderLine = {
   unitCents: number;
   totalCents: number;
   imagePath: string | null;
+  reference: string | null;
+  /** Numéro d'exemplaire (« 12/30 ») pour une édition, s'il est connu. */
+  editionNumber: string | null;
+  certificateNumber: string | null;
+  /** Dimensions seules (« 60 × 60 cm »), pour le certificat. */
+  dimensions: string | null;
 };
 
 export type OrderView = {
@@ -95,6 +114,17 @@ export type OrderView = {
   company: { name: string; vat: string | null } | null;
   note: string | null;
   transfer: TransferDetails;
+  amountReceivedCents: number;
+  invoiceNumber: string | null;
+  /** Dates au format « 4 décembre 2026 » (null si l'étape n'a pas eu lieu). */
+  paidDate: string | null;
+  shippedDate: string | null;
+  deliveredDate: string | null;
+  cancelledDate: string | null;
+  cancelReason: string | null;
+  tracking: { carrier: string; number: string; url: string | null } | null;
+  refundedCents: number;
+  refundedDate: string | null;
 };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
@@ -137,6 +167,10 @@ function line(item: OrderItemRow): OrderLine {
     unitCents: item.unit_price_cents,
     totalCents: item.unit_price_cents * item.quantity,
     imagePath: s.image_path ?? null,
+    reference: s.reference ?? null,
+    editionNumber: s.kind === "edition" ? (s.edition_number ?? null) : null,
+    certificateNumber: s.certificate_number ?? null,
+    dimensions: dims || (s.variant_label ?? null),
   };
 }
 
@@ -161,5 +195,35 @@ export function orderView(order: OrderRow, items: OrderItemRow[], bank: BankSett
       company && str(company.name) ? { name: str(company.name)!, vat: str(company.vat) } : null,
     note: order.customer_note,
     transfer: transferDetails(order, bank),
+    amountReceivedCents: order.amount_received_cents,
+    invoiceNumber: order.invoice_number ?? null,
+    paidDate: order.paid_at ? formatDate(order.paid_at) : null,
+    shippedDate: order.shipped_at ? formatDate(order.shipped_at) : null,
+    deliveredDate: order.delivered_at ? formatDate(order.delivered_at) : null,
+    cancelledDate: order.cancelled_at ? formatDate(order.cancelled_at) : null,
+    cancelReason: order.cancel_reason ?? null,
+    tracking:
+      order.carrier && order.tracking_number
+        ? { carrier: order.carrier, number: order.tracking_number, url: order.tracking_url ?? null }
+        : null,
+    refundedCents: order.refunded_cents ?? 0,
+    refundedDate: order.refunded_at ? formatDate(order.refunded_at) : null,
   };
+}
+
+const WITHDRAWABLE = new Set(["paid", "preparing", "shipped", "delivered"]);
+
+/**
+ * La rétractation en ligne est-elle ouverte (14.3) ? Commande payée, jusqu'à N jours après la
+ * livraison. Une commande non payée s'annule simplement.
+ */
+export function canWithdraw(
+  status: string,
+  deliveredAt: string | null | undefined,
+  days: number,
+  now = Date.now(),
+) {
+  if (!WITHDRAWABLE.has(status)) return false;
+  if (!deliveredAt) return true;
+  return now <= new Date(deliveredAt).getTime() + days * 86_400_000;
 }

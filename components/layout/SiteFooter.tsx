@@ -134,6 +134,12 @@ export async function SiteFooter() {
         <div className="border-t border-border">
           <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-6 text-[13px] text-text-muted sm:flex-row sm:justify-between sm:px-8">
             <p>© {year} Art Éclat</p>
+            {/* Obligation 14.3 : le lien reste présent même si le menu du pied de page change. */}
+            {!footer.some((c) => c.links.some((l) => l.href === "/renoncer-au-contrat")) && (
+              <Link href="/renoncer-au-contrat" className="hover:text-text hover:underline">
+                Renoncer au contrat ici
+              </Link>
+            )}
             <p className="flex items-center gap-2">
               <IconLock size={16} />
               Paiement sécurisé

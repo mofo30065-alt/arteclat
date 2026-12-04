@@ -277,3 +277,53 @@ La lecture automatique du carrousel passe de 4 s (spec 6.3) à 2,5 s. La transit
 
 ### D57. Impression des instructions
 « Imprimer » n'imprime que le contenu de la page : en-tête, pied de page, bandeau cookies et bouton WhatsApp sont masqués à l'impression.
+
+## 2026-12-04 — Phase 8 : vie de la commande, espace client, rétractation
+
+### D58. Tâches planifiées dans Supabase (offre Vercel gratuite)
+- L'offre gratuite de Vercel ne permet pas de tâches planifiées assez fréquentes. Elles tournent donc dans Supabase (pg_cron) :
+  - « art-eclat-reservations » : toutes les heures, à la 5e minute ;
+  - « art-eclat-emails » : toutes les 5 minutes ;
+  - « art-eclat-artistes-suivis » : chaque jour à 7 h UTC.
+- Les tâches appellent le site (`/api/cron/reservations` et `/api/cron/emails`) avec pg_net, protégées par `CRON_SECRET`. C'est le site qui envoie les e-mails et met à jour le cache des pages : une œuvre libérée réapparaît aussitôt « disponible ».
+- Mise en service, une fois le site déployé : créer dans Supabase Vault deux secrets.
+  - `site_url` : l'adresse du site.
+  - `cron_secret` : la même valeur que `CRON_SECRET` sur Vercel.
+- Sans ces secrets, les réservations expirent quand même : la base les traite directement. En revanche, les e-mails restent en file d'attente jusqu'à l'activation.
+
+### D59. Espace client par lien de connexion
+- La connexion se fait sans mot de passe, par un lien envoyé par e-mail. Il est valable une heure et ne sert qu'une fois. L'e-mail part de notre propre expéditeur, avec la charte Art Éclat.
+- Les comptes administrateurs ne peuvent pas se connecter par ce lien : la demande reçoit la même réponse, mais aucun e-mail ne part.
+- À la première connexion, les commandes et les artistes suivis passés avec la même adresse e-mail sont rattachés au compte.
+- Suppression du compte : il faut taper « SUPPRIMER ». Les commandes sont conservées pour les obligations comptables, mais détachées du compte.
+- Pas encore d'adresses enregistrées ni de photo « mon œuvre chez moi » : non demandés par le parcours d'achat, ajoutables plus tard.
+
+### D60. Suivi sans compte et annulation
+- « Suivre ma commande » (`/commande/suivi`) : on saisit le numéro de commande et l'e-mail, puis le lien de suivi est envoyé à l'adresse de la commande. La réponse est identique, que la commande existe ou non, et un seul envoi est possible par quart d'heure.
+- La page de commande renvoie vers l'espace client pour le suivi. Sans compte, le lien de l'e-mail suffit.
+- Une commande non payée s'annule en deux clics depuis sa page, avec confirmation. L'œuvre est remise en vente immédiatement. Une commande payée ne s'annule pas : on passe par la rétractation.
+
+### D61. Rétractation et remboursement
+- Le formulaire de rétractation (`/renoncer-au-contrat`) demande le numéro de commande, l'e-mail, le nom et, au choix, l'IBAN de remboursement.
+- L'accusé de réception, daté à la minute (heure de Paris), s'affiche à l'écran et part par e-mail. Il reprend la déclaration complète.
+- Commande non payée : la rétractation l'annule. Commande payée : elle passe « rétractation demandée », et l'administrateur reçoit l'e-mail A2.
+- Le lien du pied de page pointe vers `/renoncer-au-contrat`. Si le menu n'a pas ce lien, le pied de page l'ajoute lui-même : il doit toujours être visible.
+- Remboursement par l'administrateur :
+  - le montant est plafonné à la somme reçue ;
+  - la commande devient « remboursée » si elle était en rétractation ou si tout ce qui a été reçu est rendu ; le remboursement d'un trop-perçu laisse la commande dans son statut ;
+  - la remise en vente de l'œuvre est une case à cocher, après réception et vérification du retour ;
+  - l'e-mail 11 n'affiche que l'IBAN masqué (pays, clé et 3 derniers caractères).
+- Réactivation d'une commande annulée : réservation de 3 jours. La carte cadeau éventuelle est de nouveau débitée.
+
+### D62. Facture et certificat
+- La facture est émise à la confirmation du paiement complet. Son numéro (`FA-000001`, `FA-000002`…) vient d'un compteur sans trou, verrouillé dans la même transaction que le paiement.
+- Le PDF est généré à la première demande, puis conservé tel quel dans le stockage privé `documents` : il n'est jamais réécrit. Il est joint à l'e-mail 5 « Paiement reçu ».
+- Un paiement partiel ne produit pas de facture. Il prolonge la réservation et envoie l'e-mail 8 « Il manque… ».
+- Il y a un certificat d'authenticité par œuvre. Il est édité par Art Éclat au nom de l'artiste (dépôt-vente, D24), disponible une fois la commande payée, et n'est plus proposé après un remboursement.
+- Son numéro est celui de l'œuvre s'il existe, sinon `numéro de commande-n° de ligne`.
+
+### D63. Demande d'avis
+L'e-mail 7 part 7 jours après la date de livraison saisie par l'administrateur. Il invite à répondre directement à l'e-mail. Il n'y a pas encore de formulaire d'avis en ligne, et aucun avis n'est publié sans action de la galerie (pas de faux avis).
+
+### D64. Tests de la phase 8
+Les tests d'intégration simulent l'avancée de l'horloge sur la seule commande de test, en reculant ses dates, pour ne toucher à aucune autre commande de la base. Ils rendent ensuite le compteur de factures à sa valeur de départ : les numéros des vraies factures restent continus.

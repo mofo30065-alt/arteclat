@@ -20,9 +20,16 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="flex min-h-full flex-1 flex-col bg-bg-alt">
       <header className="flex items-center justify-between border-b border-border px-6 py-4">
-        <Link href="/admin" className="font-heading text-sm uppercase tracking-[0.12em]">
-          Art Éclat · Administration
-        </Link>
+        <div className="flex items-center gap-6">
+          <Link href="/admin" className="font-heading text-sm uppercase tracking-[0.12em]">
+            Art Éclat · Administration
+          </Link>
+          <nav aria-label="Administration" className="text-sm">
+            <Link href="/admin/commandes" className="underline-offset-4 hover:underline">
+              Commandes
+            </Link>
+          </nav>
+        </div>
         <div className="flex items-center gap-4 text-sm text-text-muted">
           <span>{admin.email}</span>
           <form action={signOut}>

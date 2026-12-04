@@ -10,9 +10,10 @@ import { orderTokenValid } from "@/lib/order/token";
 export async function proxy(request: NextRequest) {
   // Instructions de virement : lien sans jeton valide → vraie réponse 404, avant tout rendu
   // (la page, rendue en flux, ne pourrait plus changer le code HTTP).
-  const confirmation = /^\/commande\/confirmation\/([^/]+)(?:\/proforma)?\/?$/.exec(
-    request.nextUrl.pathname,
-  );
+  const confirmation =
+    /^\/commande\/confirmation\/([^/]+)(?:\/(?:proforma|facture|certificat\/\d+))?\/?$/.exec(
+      request.nextUrl.pathname,
+    );
   if (
     confirmation &&
     !(await orderTokenValid(

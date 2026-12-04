@@ -36,6 +36,8 @@ export type PublicSettings = {
     vat_regime?: string | null;
     /** Version des CGV acceptées à la commande. */
     terms_version: string;
+    /** Frais de retour en cas de rétractation (14.3) : selon les CGV. */
+    return_costs_paid_by?: "client" | "vendeur" | null;
   };
   /** Coordonnées de virement, affichées après la commande (12.6). */
   bank: {

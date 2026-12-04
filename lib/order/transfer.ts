@@ -36,6 +36,13 @@ export function normalizeIban(iban: string): string {
   return iban.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
 }
 
+/** « FR76 •••• •••• •••• •••• •••• 189 » : seuls le pays, la clé et les 3 derniers caractères. */
+export function maskIban(iban: string): string {
+  const n = normalizeIban(iban);
+  if (n.length < 8) return "••••";
+  return (n.slice(0, 4) + "•".repeat(n.length - 7) + n.slice(-3)).replace(/(.{4})(?=.)/g, "$1 ");
+}
+
 export function groupIban(iban: string): string {
   return normalizeIban(iban).replace(/(.{4})(?=.)/g, "$1 ");
 }
@@ -59,6 +66,26 @@ export function formatDeadline(iso: string): string {
   const hour = parts.find((p) => p.type === "hour")?.value ?? "00";
   const minute = parts.find((p) => p.type === "minute")?.value ?? "00";
   return `${date} à ${Number(hour)} h ${minute}`;
+}
+
+/** « 4 décembre 2026 à 21 h 35 », heure de Paris (accusé de rétractation, 14.3). */
+export function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  const date = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: PARIS,
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(d);
+  const parts = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: PARIS,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d);
+  const hour = parts.find((p) => p.type === "hour")?.value ?? "00";
+  const minute = parts.find((p) => p.type === "minute")?.value ?? "00";
+  return `${date} à ${Number(hour)} h ${minute}`;
 }
 
 /**
