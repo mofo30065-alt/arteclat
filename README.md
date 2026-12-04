@@ -44,6 +44,7 @@ Les deux imports se relancent sans créer de doublon : `import:catalogues` d'abo
 - Projet : `urulvvihjcbazuztvdip` (région Paris). Migrations versionnées dans `supabase/migrations/`.
 - **Migration 10 (`20261204000010_paiement_securise.sql`) à marquer comme appliquée** : sa modification a été faite directement dans la base en ligne (le CLI n'était pas connecté). Après `npx supabase login` : `npx supabase migration repair --status applied 20261204000010`. Elle est sans effet si on la rejoue.
 - Tests SQL des fonctions de commande, de l'IBAN et des droits : `supabase/tests/rpc_rls.test.sql` (tout est annulé à la fin ; chaque ligne doit afficher `ok = true`).
+- Tests unitaires sous Windows : lancer `npm test` depuis PowerShell ou l'invite de commandes. Depuis Git Bash, le dossier est ouvert en `c:` minuscule et Vitest charge deux copies de lui-même (« Cannot read properties of undefined (reading 'config') »).
 - Premier administrateur : renseigner `SUPABASE_SERVICE_ROLE_KEY` dans `.env.local`, puis `npm run admin:create`, puis se connecter sur `/connexion`.
 
 ## Avancement
@@ -54,4 +55,5 @@ Les deux imports se relancent sans créer de doublon : `import:catalogues` d'abo
 - [x] Phase 3 : bandeau d'annonce, en-tête et méga-menus, menu mobile, recherche, pied de page, tiroirs, transitions, WhatsApp, cookies
 - [x] Phase 4 : pages collection (`/collections/[slug]`), filtres, tri, densité de grille, pagination, URL partageables, favoris (`/favoris`), page 404
 - [x] Phase 5 : fiche œuvre (`/oeuvres/[slug]`), galerie et visionneuse, disponibilité, accordéons, formats de tirage, panier (tiroir), recommandations, barre d'achat mobile, JSON-LD
-- [ ] Phases 6 à 11 : voir la section 21 du cahier des charges
+- [x] Phase 6 : accueil piloté par `home_sections` (carrousel hero, sélections, nouveautés, univers, artiste phare, éditions, OBEY, sculptures, œuvres sur papier, arguments au défilement, qui sommes-nous, 3 étapes, FAQ)
+- [ ] Phases 7 à 11 : voir la section 21 du cahier des charges

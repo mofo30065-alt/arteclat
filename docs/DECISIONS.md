@@ -218,3 +218,31 @@ Les deux boutons demandent seulement une adresse e-mail. Les inscriptions sont e
 - Galerie : un seul jeu d'images sert aux deux affichages. Sur ordinateur, les miniatures pilotent le rail ; sur mobile, on fait défiler au doigt, avec des points. Sur mobile, la hauteur suit la 1re photo. La visionneuse permet le zoom à la molette, au pincement, au double clic, aux boutons et aux touches + et −, l'image se déplace une fois zoomée, et on passe d'une photo à l'autre au doigt ou aux flèches.
 - « Du même artiste » : jusqu'à 12 œuvres disponibles, à partir de 2.
 - « Vous aimerez aussi » : même catalogue (3 points), style commun (2), prix à ± 40 % (2), même format (1) ; au moins 3 points, au plus 2 œuvres par artiste, sans l'artiste de la fiche.
+
+## 2026-12-04 — Phase 6 : accueil
+
+### D48. Nouveautés tirées au sort (demande du propriétaire)
+Toutes les œuvres avaient été publiées le jour de l'import : les « nouveautés » étaient simplement la dernière vague importée (des tirages à 60–75 €). À la demande du propriétaire, 30 œuvres disponibles ont été tirées au sort (le nombre de la collection « Nouveautés ») : 6 par catalogue, 30 artistes différents, de 40 € à 3 000 €. Elles ont reçu des dates de publication échelonnées du 28/11 au 04/12/2026, en alternant les catalogues. Les autres œuvres ont été reculées de 14 jours, en gardant leur ordre. La date de publication est la seule information modifiée ; rien n'est affiché comme une date réelle d'arrivée. Pour changer les nouveautés : modifier la date de publication dans l'admin (phase 9).
+
+### D49. Carrousel d'accueil à 4 diapositives
+Deux des quatre diapositives prévues étaient désactivées : la galerie du partenaire (D22) et Miss.Tic, qui n'a pas d'œuvre. Elles sont gardées désactivées dans le contenu, et deux diapositives tirées du catalogue les complètent : « Moustache Bleue » (« On aime la vie » en situation) et « Samsofy » (« Cafeinoman » en situation), qui mènent aux collections des artistes. Ordre : OBEY, Moustache Bleue, Chuck Sperry, Samsofy. Sans visuel mobile dédié, l'image paysage est recadrée au centre.
+- Un bouton pause s'ajoute aux points (lecture automatique de plus de 5 s, critère WCAG 2.2.2). La lecture s'arrête aussi quand le focus clavier est dans le carrousel. Seule la diapositive visible est atteignable au clavier.
+- En mouvement réduit : pas de lecture automatique, simple fondu.
+- Sur mobile, les points passent au-dessus du bouton « ↓ » pour ne pas le chevaucher.
+
+### D50. Contenus de l'accueil complétés
+- **Arguments au défilement** : la carte blanche de gauche montre le logo Art Éclat pour « Plus de 70 artistes » (comme la capture 09), puis une œuvre du catalogue pour les trois autres blocs. Pour « À partir de 40 € », c'est l'œuvre à 40 € (« Have fun », Atsuko Ishii). Un bloc sans image affiche le logo. Sur mobile, chaque texte porte sa carte.
+- **« Voir toutes les œuvres »** (Nouveautés) mène à « Toutes les œuvres », comme prévu par D37 (le contenu importé pointait vers « Nouveautés »).
+- **Artiste phare** : le bouton « Découvrir les tableaux » mène à la collection de l'artiste, et non à `/artistes/…`, dont les pages ne sont pas encore construites. L'artiste phare montre d'abord ses tableaux disponibles, gammes de prix mélangées (D41). Ses autres œuvres ne servent que si aucun tableau n'est disponible.
+- **Éditions d'art** : le sous-titre « Découvrez nos éditions » est un lien vers le catalogue des éditions (capture 07).
+- **Univers artistiques** : « Art brut » reste masqué (collection vide, D19). Les 5 visuels restants occupent une rangée de 3, puis une rangée de 2 centrée.
+- **Avis** et **Instagram** : non affichés (8.15, 8.16). La section d'avis apparaîtra dès qu'un avis réel est saisi dans l'admin ; aucun avis n'est inventé.
+- **Texte SEO** : section prête mais désactivée tant que les textes ne sont pas rédigés (phase 10).
+
+### D51. Textes de l'accueil à l'affichage
+- Les `{{reservation_days}}`, `{{shipping_price}}`, `{{shipping_delay}}` et `{{withdrawal_days}}` sont remplacés par les valeurs de `settings`.
+- La typographie française est corrigée à l'affichage (`lib/text.ts`) : espace insécable avant « : », espace fine insécable avant « ; ! ? », espaces insécables dans les guillemets. Les textes saisis dans l'admin n'ont donc pas à le faire.
+- Un contenu mal formé (champ manquant, image hors des dossiers publics) masque l'élément concerné, jamais toute la page.
+- Le cache de l'accueil se rafraîchit en quelques minutes. L'admin (phase 9) le videra immédiatement à chaque modification.
+- Titre H1 de la page, lu par les lecteurs d'écran : « Art Éclat, galerie d'art contemporain en ligne ».
+

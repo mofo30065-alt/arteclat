@@ -41,6 +41,15 @@ describe.skipIf(!url || !key)("RLS : visiteur anonyme", () => {
     expect(settings).toHaveProperty("bank.iban");
   });
 
+  it("ne voit que les sections d'accueil activées (phase 6 : désactiver une section la masque)", async () => {
+    const { data, error } = await anon.from("home_sections").select("type, enabled");
+    expect(error).toBeNull();
+    expect(data?.length).toBeGreaterThan(0);
+    expect(data?.every((s) => s.enabled)).toBe(true);
+    // « instagram » et « reviews » sont désactivées au lancement (8.15, 8.16).
+    expect(data?.map((s) => s.type)).not.toContain("reviews");
+  });
+
   it("lit les 5 catalogues", async () => {
     const { data } = await anon.from("categories").select("slug").eq("kind", "catalogue");
     expect(data?.map((c) => c.slug).sort()).toEqual(

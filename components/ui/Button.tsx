@@ -1,8 +1,8 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-type Variant = "primary" | "secondary" | "outline";
+type Variant = "primary" | "secondary" | "outline" | "light";
 
-const base =
+export const buttonBase =
   "relative inline-flex h-12 items-center justify-center gap-2 overflow-hidden rounded-[6px] px-8 " +
   "transition-colors duration-300 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text " +
@@ -15,10 +15,12 @@ const base =
 // donneraient un résultat dépendant de l'ordre du CSS généré.
 const label = "text-[13px] font-semibold uppercase tracking-[0.1em]";
 
-const variants: Record<Variant, string> = {
+export const buttonVariants: Record<Variant, string> = {
   primary: `${label} bg-btn-bg text-btn-text before:bg-white/12`,
   secondary: "bg-btn-secondary-bg text-text text-[15px] before:bg-black/5",
   outline: `${label} border border-text bg-transparent text-text before:bg-black/5`,
+  // Bouton blanc posé sur une image ou un fond sombre (carrousel, arguments).
+  light: `${label} bg-bg-alt text-text before:bg-black/6`,
 };
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -38,7 +40,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`${base} ${variants[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
+      className={`${buttonBase} ${buttonVariants[variant]} ${fullWidth ? "w-full" : ""} ${className}`}
       {...props}
     >
       <span className="relative">{children}</span>

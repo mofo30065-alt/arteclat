@@ -545,6 +545,71 @@ html:has(.drawer[open]) {
   opacity: 1;
 }
 
+/* Accueil — carrousel hero (6.3) : fondu-zoom de 1 s entre les diapositives. */
+.hero-slide {
+  opacity: 0;
+  transition: opacity 1s var(--ease-page);
+}
+.hero-slide[data-active="true"] {
+  opacity: 1;
+  z-index: 1;
+}
+.hero-media img {
+  scale: 1.06;
+  transition: scale 1s var(--ease-reveal);
+}
+.hero-slide[data-active="true"] .hero-media img {
+  scale: 1;
+}
+.hero {
+  touch-action: pan-y;
+}
+
+/* Accueil — rangées de visuels (sélections, univers, éditions…) : défilement horizontal
+   aimanté sur mobile (on devine le visuel suivant), grille à partir de la tablette. */
+.tile-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--tile-mobile, 78%);
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.tile-track::-webkit-scrollbar {
+  display: none;
+}
+.tile-track > * {
+  scroll-snap-align: start;
+}
+@media (min-width: 768px) {
+  .tile-track {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--tile-gap, 1.5rem);
+    overflow: visible;
+  }
+  .tile-track > * {
+    flex: 0 0 calc((100% - var(--tile-gap, 1.5rem) * (var(--tile-cols) - 1)) / var(--tile-cols));
+  }
+}
+/* Univers artistiques : une colonne sur mobile (5.3). */
+.tile-track[data-stack="true"] {
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  overflow: visible;
+}
+
+/* Accueil — arguments au défilement (8.12, 6.14) : fond et carte collants, textes qui défilent. */
+.argument-card {
+  opacity: 0;
+  transition: opacity 500ms var(--ease-page);
+}
+.argument-card[data-active="true"] {
+  opacity: 1;
+}
+
 /* Texte riche (descriptions, biographies) */
 .rich-text > * + * {
   margin-top: 0.75em;
@@ -566,6 +631,14 @@ html:has(.drawer[open]) {
   .whatsapp-float,
   .artwork-info,
   .carousel-arrow {
+    transition: none;
+  }
+  .hero-slide,
+  .argument-card {
+    transition-duration: 150ms;
+  }
+  .hero-media img {
+    scale: 1;
     transition: none;
   }
   .cart-count {

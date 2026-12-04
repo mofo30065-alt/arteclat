@@ -582,6 +582,47 @@ async function buildContent(
       enabled,
     };
   });
+  // Deux diapositives tirées du catalogue (œuvres en situation, paysage) à la place de la
+  // galerie du partenaire et de Miss.Tic, désactivées : le carrousel garde 4 diapositives (D49).
+  const HERO_ARTWORK_SLIDES = [
+    {
+      at: 1,
+      photo: "on-aime-la-vie-moustache-bleue/photo-2.jpg",
+      title: "MOUSTACHE BLEUE",
+      href: "/collections/moustache-bleue",
+    },
+    {
+      at: 3,
+      photo: "cafeinoman-seconde-edition-samsofy/photo-2.jpg",
+      title: "SAMSOFY",
+      href: "/collections/samsofy",
+    },
+  ];
+  const heroPhotos = new Set(
+    must(
+      await supabase
+        .from("artwork_images")
+        .select("path")
+        .in(
+          "path",
+          HERO_ARTWORK_SLIDES.map((s) => s.photo),
+        ),
+      "photos du carrousel",
+    ).map((p) => p.path),
+  );
+  for (const s of [...HERO_ARTWORK_SLIDES].reverse()) {
+    const slug = collectionSlug(s.href);
+    const enabled = heroPhotos.has(s.photo) && (!slug || visible.has(slug));
+    if (!enabled) report.disabledEntries.push(`Carrousel : ${s.title}`);
+    hero.splice(s.at + 1, 0, {
+      image: `artworks/${s.photo}`,
+      image_mobile: null,
+      title: s.title,
+      cta_label: "VOIR LA COLLECTION",
+      href: s.href,
+      enabled,
+    });
+  }
 
   const artistsCount = ctx.artists.filter((a) => (ctx.countByArtist.get(a.id) ?? 0) > 0).length;
   const available = ctx.artworks.filter((a) => a.status === "available");
@@ -619,7 +660,7 @@ async function buildContent(
         title: "NOUVEAUTÉS : TOUT JUSTE ARRIVÉES !",
         limit: 12,
         cta_label: "VOIR TOUTES LES ŒUVRES",
-        href: "/collections/nouveautes",
+        href: "/collections/toutes-les-oeuvres", // D37
       },
     },
     {
@@ -648,7 +689,9 @@ async function buildContent(
         catalogue: "tableaux-contemporains",
         limit: 5,
         cta_label: "DÉCOUVRIR LES TABLEAUX",
-        href: featuredArtist ? `/artistes/${featuredArtist.slug}` : "/artistes",
+        href: featuredArtist
+          ? `/collections/${featuredArtist.slug}`
+          : "/collections/tableaux-contemporains",
       },
     },
     {
@@ -657,6 +700,7 @@ async function buildContent(
         eyebrow: "– LIMITÉES ET NUMÉROTÉES –",
         title: "LES ÉDITIONS D'ART",
         subtitle: "Découvrez nos éditions",
+        href: "/collections/editions-art",
         items: [
           visual("accueil/08-editions-art/01-", "SAMSOFY"),
           visual("accueil/08-editions-art/02-", "ATSUKO ISHII"),
@@ -722,6 +766,8 @@ async function buildContent(
           },
           {
             title: "ŒUVRES AUTHENTIFIÉES",
+            // Carte de gauche : une œuvre du catalogue (sans image, le logo Art Éclat).
+            image: "artworks/justice-woman-obey-shepard-fairey/photo-1.jpg",
             paragraphs: [
               "Chaque œuvre est accompagnée de son certificat d'authenticité.",
               "Il est aussi disponible dans votre espace client.",
@@ -731,6 +777,7 @@ async function buildContent(
           },
           {
             title: `À PARTIR DE ${euros(minPrice)}`,
+            image: "artworks/have-fun-atsuko-ishii/photo-1.jpg",
             paragraphs: [
               "Des éditions d'art aux pièces uniques de grand format, il y a une œuvre pour chaque budget.",
               "Les petits formats et les éditions limitées sont parfaits pour commencer une collection.",
@@ -741,6 +788,7 @@ async function buildContent(
           {
             // Pas de mention du moyen de paiement avant la commande (D34).
             title: "PAYER EN TOUTE SÉRÉNITÉ",
+            image: "artworks/love-wood-panel-chuck-sperry/photo-2.jpg",
             paragraphs: [
               "Votre œuvre est réservée à votre nom pendant {{reservation_days}} jours dès la commande, le temps de régler votre achat en toute sécurité.",
               "Après réception, vous disposez de 14 jours pour changer d'avis, directement en ligne.",

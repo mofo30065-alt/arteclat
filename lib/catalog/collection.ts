@@ -68,6 +68,14 @@ function ruleMatches(cat: CollectionCategory, item: CatalogItem, catalogueSlug: 
   return false;
 }
 
+/** Nouveautés : les N derniers ajouts disponibles, du plus récent au plus ancien (9.1, 8.5). */
+export function newestAvailable<T extends CatalogItem>(catalog: T[], n: number): T[] {
+  return catalog
+    .filter((i) => i.status === "available")
+    .sort((a, b) => b.publishedAt - a.publishedAt || a.slug.localeCompare(b.slug))
+    .slice(0, n);
+}
+
 /**
  * Œuvres d'une collection, avec leur position manuelle.
  * `catalogueSlugById` : id → slug des 5 catalogues (règles de prix limitées à un catalogue).
@@ -78,12 +86,10 @@ export function collectionItems(
   catalogueSlugById: Map<string, string>,
 ): CatalogItem[] {
   if (cat.rule.newest) {
-    // Nouveautés : les N derniers ajouts disponibles (9.1).
-    return catalog
-      .filter((i) => i.status === "available")
-      .sort((a, b) => b.publishedAt - a.publishedAt || a.slug.localeCompare(b.slug))
-      .slice(0, cat.rule.newest)
-      .map((i, n) => ({ ...i, position: i.links[cat.id] ?? n }));
+    return newestAvailable(catalog, cat.rule.newest).map((i, n) => ({
+      ...i,
+      position: i.links[cat.id] ?? n,
+    }));
   }
   const out: CatalogItem[] = [];
   for (const item of catalog) {
