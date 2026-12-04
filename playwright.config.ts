@@ -5,6 +5,10 @@ const PORT = 3100;
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
+  // En local, le serveur de développement compile chaque page à la première visite (lent sous Windows) :
+  // un seul navigateur à la fois et un délai généreux.
+  workers: process.env.CI ? undefined : 1,
+  timeout: 90_000,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: "list",

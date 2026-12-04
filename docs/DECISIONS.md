@@ -38,3 +38,31 @@ Point d'attention : cet e-mail ressemble à ce que ferait un escroc. Il rappelle
 
 ### D6. Volume du catalogue : 550 œuvres
 Le cahier des charges annonce 750 œuvres (150 par catalogue). Les ZIP fournis en contiennent 550 : Tableaux 150, Éditions d'art 150, Dessins sur papier 50, Sculptures et supports atypiques 150, Photographies 50. Le critère d'acceptation de la phase 2 est ramené à 550.
+
+## 2026-12-04 — Phase 1 (fondations)
+
+### D7. File d'attente des e-mails (`email_outbox`)
+Ajout d'une table absente de la spec. Les fonctions SQL (commande, paiement, relances, IBAN…) y déposent les e-mails **dans la même transaction** que l'événement ; un traitement serveur les envoie ensuite via Resend (phase 7). `dedupe_key` unique : un e-mail n'est jamais envoyé deux fois, même si une tâche est relancée. `to_email` vide = adresse `ADMIN_NOTIFICATION_EMAIL`.
+
+### D8. Notes internes séparées des commandes
+`orders.internal_note` (spec) est remplacé par la table `order_notes`, lisible par l'admin uniquement, et `order_events` reçoit une colonne `visibility` (`customer` / `internal`). Raison : un client qui lit sa commande ne doit jamais voir une note interne, et la RLS filtre des lignes, pas des colonnes.
+
+### D9. Paramètres publics : fonction `public_settings()` au lieu d'une vue
+Renvoie `settings.data` sans la clé `private`. Une vue « security definer » est signalée comme risquée par l'analyseur Supabase ; la fonction fait la même chose de façon explicite.
+
+### D10. Fonctions réservées au serveur
+`create_order`, `process_reservations`, `request_withdrawal` et **`update_bank_details`** ne sont exécutables qu'avec la clé secrète. Le serveur fait les contrôles en amont (Turnstile, limitation de débit, et pour l'IBAN : session admin **et** re-saisie du mot de passe), puis appelle la fonction. Une session admin volée ne suffit donc pas à changer l'IBAN par l'API. `confirm_payment`, `cancel_order` et `update_settings` restent appelables par un utilisateur connecté et vérifient ses droits en interne.
+
+### D11. IBAN de démonstration
+Valeur par défaut : l'IBAN d'exemple des documentations (`FR76 3000 6000 0112 3456 7890 189`), titulaire « [DÉMO] ART ECLAT », `bank.is_demo = true`. Le premier `update_bank_details` passe `is_demo` à `false`. Phase 7 : avertissement « DÉMO » sur les instructions de virement et **commandes refusées en production tant que `is_demo` est vrai**.
+
+### D12. Titulaire du compte distinct de la raison sociale
+La spec (13.1) prévoit un paramètre unique. Les deux sont stockés séparément (`company.legal_name`, `bank.account_holder`) pour que la page Paiement de l'admin ne modifie que les coordonnées bancaires ; l'admin affichera un avertissement s'ils diffèrent (la vérification du bénéficiaire par la banque de l'acheteur échouerait).
+
+### D13. Autres choix
+- Numéros de facture `FA-000001`, continus sans trou (compteur verrouillé dans la transaction de paiement, pas une séquence Postgres qui peut sauter des valeurs).
+- Réservation jusqu'à **23 h 59 min 59 s (heure de Paris)** du 7e jour, comme dans l'exemple de la spec.
+- Éditions : statut calculé (disponible tant qu'il reste du stock, « réservée » si tout le stock est pris par des commandes en attente, sinon « vendue »).
+- `pg_cron` activé en phase 8 avec les relances.
+- Connexion admin sur `/connexion` (page partagée avec les clients en phase 8) ; `/admin/*` renvoie un vrai 404 aux non-admins.
+- Politiques d'écriture admin gardées en « for all » : la migration qui les scindait (optimisation recommandée par l'analyseur) a été refusée à la confirmation ; gain négligeable à 550 œuvres.

@@ -29,6 +29,9 @@
   --color-warning: var(--warning);
   --color-error: var(--error);
   --color-gold: var(--gold);
+  --color-btn-bg: var(--btn-bg);
+  --color-btn-text: var(--btn-text);
+  --color-btn-secondary-bg: var(--btn-secondary-bg);
   --font-heading: var(--font-instrument-sans);
   --font-sans: var(--font-nunito);
 }

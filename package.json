@@ -12,12 +12,19 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "admin:create": "tsx --env-file=.env.local scripts/create-admin.ts",
+    "db:types": "supabase gen types typescript --project-id urulvvihjcbazuztvdip --schema public > lib/database.types.ts",
+    "test:db": "node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.integration.config.mts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
@@ -33,6 +40,7 @@
     "eslint-config-prettier": "^10.1.9",
     "jsdom": "^31.0.1",
     "prettier": "^3.10.2",
+    "supabase": "^3.5.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",
