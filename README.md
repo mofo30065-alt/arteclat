@@ -1,6 +1,6 @@
 # Art Éclat
 
-Galerie d'art contemporain en ligne, paiement par virement bancaire.
+Galerie d'art contemporain en ligne. Paiement par virement bancaire (carte bancaire ou prépayée affichée « bientôt disponible », voir D34).
 Cahier des charges : [docs/SPEC-ART-ECLAT.md](docs/SPEC-ART-ECLAT.md) · Décisions : [docs/DECISIONS.md](docs/DECISIONS.md).
 
 Stack : Next.js 16 (App Router) · TypeScript strict · Tailwind CSS 4 · Supabase · Resend · Vercel.
@@ -42,6 +42,7 @@ Les deux imports se relancent sans créer de doublon : `import:catalogues` d'abo
 ## Base de données (Supabase)
 
 - Projet : `urulvvihjcbazuztvdip` (région Paris). Migrations versionnées dans `supabase/migrations/`.
+- **Migration 10 (`20261204000010_paiement_securise.sql`) à marquer comme appliquée** : sa modification a été faite directement dans la base en ligne (le CLI n'était pas connecté). Après `npx supabase login` : `npx supabase migration repair --status applied 20261204000010`. Elle est sans effet si on la rejoue.
 - Tests SQL des fonctions de commande, de l'IBAN et des droits : `supabase/tests/rpc_rls.test.sql` (tout est annulé à la fin ; chaque ligne doit afficher `ok = true`).
 - Premier administrateur : renseigner `SUPABASE_SERVICE_ROLE_KEY` dans `.env.local`, puis `npm run admin:create`, puis se connecter sur `/connexion`.
 
@@ -51,4 +52,5 @@ Les deux imports se relancent sans créer de doublon : `import:catalogues` d'abo
 - [x] Phase 1 : fondations (design, Supabase, RLS, compte admin, paramètres bancaires, table des visites)
 - [x] Phase 2 : import des œuvres (899 après l'ajout du 04/12), des photos, des images du site, de l'accueil et des menus
 - [x] Phase 3 : bandeau d'annonce, en-tête et méga-menus, menu mobile, recherche, pied de page, tiroirs, transitions, WhatsApp, cookies
-- [ ] Phases 4 à 11 : voir la section 21 du cahier des charges
+- [x] Phase 4 : pages collection (`/collections/[slug]`), filtres, tri, densité de grille, pagination, URL partageables, favoris (`/favoris`), page 404
+- [ ] Phases 5 à 11 : voir la section 21 du cahier des charges

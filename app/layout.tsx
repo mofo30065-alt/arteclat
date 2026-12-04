@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s | Art Éclat",
   },
   description:
-    "Œuvres originales et éditions limitées d'artistes contemporains, avec certificat d'authenticité. Paiement par virement bancaire, livraison assurée.",
+    "Œuvres originales et éditions limitées d'artistes contemporains, avec certificat d'authenticité. Paiement sécurisé, livraison assurée.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -7,9 +7,12 @@ import { HeaderShell } from "./header/HeaderShell";
 export async function SiteHeader() {
   const [{ header }, settings] = await Promise.all([getMenus(), getPublicSettings()]);
 
+  // Un visuel sans image n'est jamais affiché (case vide dans le méga-menu).
   const menus = header.map((m) => ({
     ...m,
-    visuals: m.visuals.map((v) => ({ ...v, imageUrl: v.image ? storageUrl(v.image) : null })),
+    visuals: m.visuals
+      .filter((v) => !!v.image)
+      .map((v) => ({ ...v, imageUrl: storageUrl(v.image!) })),
   }));
 
   return (

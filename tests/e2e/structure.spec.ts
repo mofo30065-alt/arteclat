@@ -72,7 +72,9 @@ test.describe("structure : ordinateur", () => {
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByRole("heading", { name: "Newsletter" })).toBeVisible();
     await expect(footer.getByRole("link", { name: "Renoncer au contrat ici" })).toBeVisible();
-    await expect(footer.getByText("Paiement accepté : virement bancaire SEPA")).toBeVisible();
+    // Le moyen de paiement n'est détaillé qu'au panier et au checkout (D34).
+    await expect(footer.getByText("Paiement sécurisé", { exact: true }).first()).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(/virement/i);
     // Case de consentement non pré-cochée (spec 14.6).
     await expect(footer.getByRole("checkbox")).not.toBeChecked();
   });

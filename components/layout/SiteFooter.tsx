@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import { ManageCookiesButton } from "@/components/consent/ManageCookiesButton";
 import { Reveal } from "@/components/motion/Reveal";
 import {
-  IconBank,
   IconChat,
   IconFacebook,
   IconInstagram,
+  IconLock,
   IconReturn,
   IconTruck,
 } from "@/components/ui/icons";
@@ -37,9 +37,10 @@ export async function SiteFooter() {
       text: "Emballage adapté aux œuvres, transport assuré.",
     },
     {
-      icon: <IconBank size={28} />,
-      title: "Paiement par virement",
-      text: "Gratuit, sécurisé, sans partage de données bancaires.",
+      // Le moyen de paiement n'est détaillé qu'au panier et au checkout (D34).
+      icon: <IconLock size={28} />,
+      title: "Paiement sécurisé",
+      text: "Votre œuvre est réservée à votre nom dès la commande.",
     },
     {
       icon: <IconReturn size={28} />,
@@ -133,7 +134,10 @@ export async function SiteFooter() {
         <div className="border-t border-border">
           <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-6 text-[13px] text-text-muted sm:flex-row sm:justify-between sm:px-8">
             <p>© {year} Art Éclat</p>
-            <p>Paiement accepté : virement bancaire SEPA</p>
+            <p className="flex items-center gap-2">
+              <IconLock size={16} />
+              Paiement sécurisé
+            </p>
             {socials.length > 0 && (
               <ul className="flex gap-2">
                 {socials.map((s) => (

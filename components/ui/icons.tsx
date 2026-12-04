@@ -74,6 +74,42 @@ export const IconChevronRight = (p: IconProps) => (
   </Svg>
 );
 
+export const IconChevronDown = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m6 9 6 6 6-6" />
+  </Svg>
+);
+
+export const IconLock = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="5" y="10.5" width="14" height="10" rx="1.5" />
+    <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+    <path d="M12 14.5v2.5" />
+  </Svg>
+);
+
+/** Densité de grille : `cols` colonnes de carrés pleins (barre d'outils des collections). */
+export const IconGrid = ({ cols, ...p }: IconProps & { cols: 1 | 2 | 3 | 4 }) => {
+  const gap = 1.5;
+  const cell = (16 - gap * (cols - 1)) / cols;
+  const rows = cols === 1 ? 2 : Math.min(cols, 3);
+  const h = (16 - gap * (rows - 1)) / rows;
+  return (
+    <Svg {...p} stroke="none" fill="currentColor">
+      {Array.from({ length: cols * rows }, (_, i) => (
+        <rect
+          key={i}
+          x={4 + (i % cols) * (cell + gap)}
+          y={4 + Math.floor(i / cols) * (h + gap)}
+          width={cell}
+          height={h}
+          rx={0.5}
+        />
+      ))}
+    </Svg>
+  );
+};
+
 export const IconTruck = (p: IconProps) => (
   <Svg {...p}>
     <path d="M2 6h11v10H2zM13 10h4l3 3v3h-7" />

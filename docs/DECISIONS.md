@@ -147,3 +147,43 @@ Il ne s'affiche d'office que si un outil de mesure ou de publicité est configur
 
 ### D33. Recherche
 La fonction SQL `search_catalog` lit les données publiques (RLS) en plein texte français, sans tenir compte des accents. Chaque mot tapé est cherché comme début de mot (« obe » trouve OBEY), avec en plus une recherche approchante sur le titre. Les œuvres vendues passent en dernier. Le tiroir de recherche montre 6 œuvres et 4 artistes ; la page `/recherche?q=…` en montre 48 et n'est pas indexée.
+
+## 2026-12-04 — Paiement et méga-menus (décisions du propriétaire)
+
+### D34. « Paiement sécurisé » avant la commande, choix du moyen de paiement au checkout
+Le propriétaire ne veut pas que le virement soit mis en avant avant l'achat : un visiteur pourrait hésiter. Cette décision remplace les points 2.5, 7.1 (message 1), 7.6 (réassurance, ligne basse, lien « Paiement par virement »), 8.12 (4e argument), 8.14 (étape 3), 8.17 (1re question) et 12.1 (point 1) de la spec.
+- **Accueil, en-tête, bandeau d'annonce, pied de page, méta-description** : « Paiement sécurisé », sans nommer le moyen de paiement. Le 1er message d'annonce devient « PAIEMENT SÉCURISÉ — ŒUVRE RÉSERVÉE À VOTRE NOM PENDANT 7 JOURS » (migration 10, appliquée aussi à la base en ligne).
+- **Fiche œuvre (phase 5)** : « Paiement sécurisé », avec un lien vers la page d'explication.
+- **Panier et checkout (phase 7)** : le client choisit entre deux options. 1) **Virement bancaire**, présélectionné. 2) **« Carte bancaire ou prépayée — bientôt disponible »**, grisée et non cliquable. `settings.shop.show_card_unavailable` passe à `true`. Le jour venu, la carte sera branchée via un prestataire de paiement agréé (interface `PaymentProvider`, spec 12.10) et l'option sera activée dans l'admin.
+- **Obligation légale maintenue** (spec 14.1) : les moyens de paiement acceptés doivent être indiqués au plus tard au début du processus de commande. Le panier et l'en-tête du checkout l'indiquent donc clairement.
+- La page `/pages/paiement-par-virement` devient `/pages/paiement-securise` (phase 10) et présente les deux options.
+- Toujours vrai (13.6) : « sécurisé » sans comparaison du type « plus sûr que la carte ». Libellé « bientôt disponible » plutôt que « indisponible », qui laisserait croire à une panne (spec 2.5).
+
+### D35. Visuels des méga-menus
+Chaque panneau affiche 3 ou 4 visuels ; un visuel sans image n'est jamais affiché.
+- Retirés : le coffret et les cartels au nom d'Art Génération (« Éditions d'art », « Des signatures d'artistes ») et l'image Chuck Sperry en basse résolution. Ils ont aussi été supprimés du stockage. La collection « Éditions d'art » prend l'image « 04-editions-d-art » de la page artistes.
+- Remplacés par des œuvres du catalogue : OBEY en situation (Éditions d'art), Samsofy (Photographies, ajouté à « Les œuvres »), Chuck Sperry, OBEY à la place de Miss.Tic (sans œuvre), Philippe Achermann (Des signatures d'artistes), Samsofy à la place de Pascale Jacquemond (sans œuvre).
+- Carte cadeau : visuel généré à partir du logo Art Éclat (carte noire sur carte or, `scripts/lib/brand-visuals.ts`), complété par deux idées de cadeaux de la section « Nos sélections ». Remplaçable par une photo dans l'admin.
+
+## 2026-12-04 — Phase 4 (collections)
+
+### D36. Filtres calculés sur le catalogue en mémoire
+Le catalogue public (environ 900 œuvres, sans les textes) est lu une fois, mis en cache (`cacheTag("artworks")`, invalidé à chaque commande ou modification), puis filtré, compté et trié en TypeScript (`lib/catalog/filters.ts`, module testé). Les compteurs des facettes sont donc exacts pour chaque combinaison, sans requête SQL par combinaison. Le tiroir reçoit une version compacte des données de la collection (environ 20 Ko pour tout le catalogue) pour mettre à jour « Voir les N œuvres » à chaque clic. À revoir au-delà de quelques milliers d'œuvres (fonction SQL de facettes).
+
+### D37. Règles d'affichage des collections
+- **« En stock uniquement »** masque les œuvres **vendues**. Une œuvre **réservée** reste visible avec le badge « RÉSERVÉE » : elle peut revenir en vente, et la fiche propose « Être prévenu ».
+- **Tri « Pertinence »** : œuvres disponibles d'abord, puis réservées, puis vendues ; ensuite l'ordre manuel de la collection (`artwork_categories.position`), puis les plus récentes.
+- **Prix « à partir de »** pour les photographies vendues en plusieurs formats (D14). Le filtre de prix porte sur ce prix minimal.
+- **Facettes** : une facette qui n'a qu'une seule valeur dans la collection n'est pas affichée (ex. « Artiste » sur une page d'artiste).
+- **URL** : `?taille=grand&prix=500-1500&stock=tout&tri=prix-croissant&page=2`. Les combinaisons de filtres et les tris sont en `noindex, follow` ; les pages 2, 3… sans filtre restent indexables. La densité de grille est une préférence du visiteur, gardée dans son navigateur, pas dans l'URL.
+- **Nouvelle collection « Toutes les œuvres »** (`/collections/toutes-les-oeuvres`, règle `{ "all": true }`) : cible de « Tout voir » du menu « Les œuvres », du bouton « Voir toutes les œuvres » de l'accueil et du fil d'Ariane « Accueil / Œuvres / … ».
+- **Textes d'introduction** : les collections n'ont pas encore de sous-titre ni de texte SEO ; le bloc repliable « En lire plus » s'affiche dès qu'un texte est saisi (rédaction en phase 10, saisie dans l'admin en phase 9).
+
+### D38. Favoris et œuvres récemment consultées
+Les favoris (cœur des cartes, compteur dans l'en-tête, page `/favoris`) et l'historique « Œuvres récemment consultées » sont gardés dans le navigateur (slugs uniquement). Les cartes sont relues côté serveur, donc le prix et le statut sont toujours à jour. La synchronisation des favoris avec `wishlists` arrive avec l'espace client (phase 8) ; l'historique est alimenté par la fiche œuvre (phase 5).
+
+### D39. Page introuvable
+Pages 404 en français (`app/not-found.tsx`, `app/(site)/not-found.tsx`). Pour une collection inconnue, la page est envoyée en flux pour que la navigation entre collections reste instantanée (préchargement commun, recommandation de Next.js 16) : elle affiche « Page introuvable » avec `noindex`, mais le code HTTP reste 200. Une adresse qui ne correspond à aucune page renvoie un vrai 404.
+
+### D40. Collections d'artistes arrivés avec la 2e vague
+Dugudus et Katsuko Kuroya avaient été créés comme collections vides et masquées (D19), avant l'arrivée de leurs œuvres (D25). L'import des images du site convertit désormais une telle collection en collection d'artiste visible dès que l'artiste a des œuvres. Les deux collections sont réactivées, ainsi que les entrées d'accueil qui y renvoient.

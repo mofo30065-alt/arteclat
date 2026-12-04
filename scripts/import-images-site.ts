@@ -16,7 +16,11 @@ import path from "node:path";
 import type { Database, Json } from "@/lib/database.types";
 import { CATALOGUE_DIRS, PRICE_COLLECTIONS } from "@/lib/import/collections";
 import { slugify } from "@/lib/import/fiche";
+import { giftCardVisual } from "./lib/brand-visuals";
 import { processImage, retryingFetch, runPool, withRetry } from "./lib/images";
+
+/** Visuel de la carte cadeau, généré à partir du logo (le visuel du partenaire porte sa marque). */
+const GIFT_CARD_VISUAL = "art-eclat/carte-cadeau.jpg";
 
 const ROOT = path.resolve("ressources/images-site");
 const REPORT = path.resolve("docs/import-report-site.md");
@@ -49,6 +53,14 @@ const EXCLUDED: { test: RegExp; reason: string }[] = [
   {
     test: /^accueil\/01-header-mega-menu\/13-carte-cadeau/,
     reason: "carte cadeau au nom et à l'adresse du partenaire",
+  },
+  {
+    test: /^accueil\/01-header-mega-menu\/(02|09)-/,
+    reason: "coffret et cartels au nom du partenaire (remplacé par une œuvre du catalogue)",
+  },
+  {
+    test: /^accueil\/01-header-mega-menu\/08-/,
+    reason: "image en basse résolution (remplacée par une œuvre du catalogue)",
   },
   {
     test: /^accueil\/03-slideshow-hero\/02-/,
@@ -283,13 +295,35 @@ async function syncCategories(
       source_handle: "nouveautes",
       visible: true,
     },
+    {
+      // Bouton « Voir toutes les œuvres » (8.5) et fil d'Ariane « Accueil / Œuvres / … » (9.2).
+      kind: "selection" as const,
+      name: "Toutes les œuvres",
+      slug: "toutes-les-oeuvres",
+      heading: "Toutes les œuvres",
+      rule: { all: true } as Json,
+      sort_order: 31,
+      source_handle: "toutes-les-oeuvres",
+      visible: true,
+    },
   ];
 
   // Collections d'artistes citées dans le manifeste (couvertures de collection, menus, accueil).
+  // Collection vide créée masquée lors d'un import précédent (D19) : à convertir en collection
+  // d'artiste si ses œuvres sont arrivées depuis.
+  const isPlaceholder = (slug: string) => {
+    const c = bySlug().get(slug);
+    return !!c && c.kind === "theme" && !c.visible;
+  };
   const artistLinks = new Map<string, ManifestItem>();
   for (const m of manifest) {
     const slug = collectionSlug(m.lien);
-    if (!slug || bySlug().has(slug) || PRICE_COLLECTIONS.some((p) => p.slug === slug)) continue;
+    if (
+      !slug ||
+      (bySlug().has(slug) && !isPlaceholder(slug)) ||
+      PRICE_COLLECTIONS.some((p) => p.slug === slug)
+    )
+      continue;
     if (!artistLinks.has(slug) || m.section === "categories") artistLinks.set(slug, m);
   }
   const artistCategoryLinks: { slug: string; artistId: string }[] = [];
@@ -315,6 +349,18 @@ async function syncCategories(
   if (missing.length) {
     must(await supabase.from("categories").insert(missing), "création des collections");
     report.categoriesCreated.push(...missing.map((r) => r.slug));
+  }
+  for (const r of newRows.filter(
+    (x) => x.kind === "artiste" && x.visible && isPlaceholder(x.slug),
+  )) {
+    must(
+      await supabase
+        .from("categories")
+        .update({ kind: r.kind, name: r.name, heading: r.heading, rule: r.rule, visible: true })
+        .eq("slug", r.slug),
+      "collection d'artiste",
+    );
+    report.categoriesCreated.push(`${r.slug} (réactivée)`);
   }
   // Visibilité recalculée pour les collections de prix (le stock évolue).
   for (const r of newRows.filter((x) => x.kind === "prix")) {
@@ -470,6 +516,35 @@ async function buildContent(
     if (!enabled) report.disabledEntries.push(`${title} (${href})`);
     return {
       image: m ? img(m.fichier) : null,
+      title,
+      ...(subtitle ? { subtitle } : {}),
+      href,
+      enabled,
+    };
+  }
+
+  // Visuels de menu tirés du catalogue (photo d'œuvre ou mise en situation), quand le visuel
+  // du partenaire manque, porte sa marque ou renvoie vers une collection vide.
+  const MENU_ARTWORK_PHOTOS = [
+    "ominous-ripples-obey-shepard-fairey/photo-2.jpg",
+    "breakfast-level-seconde-ed-samsofy/photo-1.jpg",
+    "love-wood-panel-chuck-sperry/photo-1.jpg",
+    "justice-woman-obey-shepard-fairey/photo-1.jpg",
+    "la-classe-a-dallas-philippe-achermann/photo-2.jpg",
+    "zombie-fighter-samsofy/photo-1.jpg",
+  ];
+  const existingPhotos = new Set(
+    must(
+      await supabase.from("artwork_images").select("path").in("path", MENU_ARTWORK_PHOTOS),
+      "photos des visuels de menu",
+    ).map((p) => p.path),
+  );
+  function artworkVisual(photo: string, title: string, href: string, subtitle?: string): Visual {
+    const slug = collectionSlug(href);
+    const enabled = existingPhotos.has(photo) && (!slug || visible.has(slug));
+    if (!enabled) report.disabledEntries.push(`${title} (${href})`);
+    return {
+      image: `artworks/${photo}`,
       title,
       ...(subtitle ? { subtitle } : {}),
       href,
@@ -664,13 +739,14 @@ async function buildContent(
             href: "/collections/un-noel-a-moins-de-50",
           },
           {
-            title: "PAYER PAR VIREMENT, EN TOUTE SÉRÉNITÉ",
+            // Pas de mention du moyen de paiement avant la commande (D34).
+            title: "PAYER EN TOUTE SÉRÉNITÉ",
             paragraphs: [
-              "Votre œuvre est réservée à votre nom pendant {{reservation_days}} jours dès la commande. Le virement est gratuit et vous ne communiquez jamais vos données de carte.",
+              "Votre œuvre est réservée à votre nom pendant {{reservation_days}} jours dès la commande, le temps de régler votre achat en toute sécurité.",
               "Après réception, vous disposez de 14 jours pour changer d'avis, directement en ligne.",
             ],
             cta_label: "COMMENT ÇA MARCHE",
-            href: "/pages/paiement-par-virement",
+            href: "/pages/paiement-securise",
           },
         ],
       },
@@ -683,7 +759,7 @@ async function buildContent(
         // Art Éclat est intermédiaire en dépôt-vente (D24) ; pas de phrase sur le partenaire (D23).
         paragraphs: [
           "Art Éclat fait le lien entre des artistes contemporains et les amateurs d'art, où qu'ils vivent. Nous sélectionnons des œuvres originales et des éditions limitées que leurs artistes nous confient : peinture, street art, pop art, photographie, dessin et sculpture.",
-          "Nous nous occupons de tout : la vente, le paiement, l'emballage et l'expédition assurée. Chaque œuvre est accompagnée de son certificat d'authenticité, et le paiement se fait par simple virement bancaire, sans jamais communiquer vos données de carte.",
+          "Nous nous occupons de tout : la vente, le paiement sécurisé, l'emballage et l'expédition assurée. Chaque œuvre est accompagnée de son certificat d'authenticité.",
         ],
         cta_label: "EN SAVOIR PLUS",
         href: "/pages/qui-sommes-nous",
@@ -703,12 +779,12 @@ async function buildContent(
             text: "Dès la commande, l'œuvre est retirée de la vente pendant {{reservation_days}} jours.",
           },
           {
-            title: "Faites votre virement, nous expédions",
-            text: "Dès réception du paiement, votre œuvre est emballée et expédiée, assurée.",
+            title: "Réglez en toute sécurité, nous expédions",
+            text: "Dès réception de votre paiement, votre œuvre est emballée et expédiée, assurée.",
           },
         ],
-        cta_label: "Tout savoir sur le paiement par virement",
-        href: "/pages/paiement-par-virement",
+        cta_label: "Tout savoir sur le paiement",
+        href: "/pages/paiement-securise",
       },
     },
     {
@@ -724,10 +800,10 @@ async function buildContent(
         // Annexe 24.3 ; {{…}} remplacés à l'affichage par les valeurs de settings.shop.
         items: [
           {
-            question: "Comment fonctionne le paiement par virement ?",
+            question: "Comment se passe le paiement ?",
             answer:
-              "Après votre commande, vous recevez nos coordonnées bancaires et une référence unique. Vous faites le virement depuis votre banque ; dès réception, nous confirmons par e-mail et expédions votre œuvre.",
-            href: "/pages/paiement-par-virement",
+              "Vous choisissez votre moyen de paiement à la dernière étape de la commande. Votre œuvre est aussitôt réservée à votre nom et vous recevez toutes les informations par e-mail. Dès réception du paiement, nous confirmons et expédions votre œuvre.",
+            href: "/pages/paiement-securise",
           },
           {
             question: "Combien de temps l'œuvre m'est-elle réservée ?",
@@ -780,7 +856,7 @@ async function buildContent(
   const headerMenus = [
     {
       label: "LES ŒUVRES",
-      href: "/collections/nouveautes",
+      href: "/collections/toutes-les-oeuvres",
       columns: [{ title: null, links: catalogueLinks }],
       visuals: [
         visual(
@@ -788,10 +864,17 @@ async function buildContent(
           "SCULPTEUR : MICHADU",
           "Un artiste à collectionner",
         ),
-        visual(
-          "accueil/01-header-mega-menu/02-",
+        artworkVisual(
+          "ominous-ripples-obey-shepard-fairey/photo-2.jpg",
           "ÉDITIONS D'ART",
+          "/collections/editions-art",
           "Pour des budgets encore plus accessibles",
+        ),
+        artworkVisual(
+          "breakfast-level-seconde-ed-samsofy/photo-1.jpg",
+          "PHOTOGRAPHIES",
+          "/collections/photo",
+          "Des tirages d'art en édition limitée",
         ),
       ],
     },
@@ -837,11 +920,23 @@ async function buildContent(
         },
       ],
       visuals: [
-        visual("accueil/01-header-mega-menu/07-", "MISS.TIC", "Une grande artiste française"),
-        visual("accueil/01-header-mega-menu/08-", "CHUCK SPERRY", "Présent dans les musées"),
-        visual(
-          "accueil/01-header-mega-menu/09-",
+        // Miss.Tic n'a pas d'œuvre importée (D19) : remplacée par OBEY.
+        artworkVisual(
+          "love-wood-panel-chuck-sperry/photo-1.jpg",
+          "CHUCK SPERRY",
+          "/collections/chuck-sperry",
+          "Présent dans les musées",
+        ),
+        artworkVisual(
+          "justice-woman-obey-shepard-fairey/photo-1.jpg",
+          "OBEY – SHEPARD FAIREY",
+          "/collections/obey-shepard-fairey",
+          "Une icône du street art",
+        ),
+        artworkVisual(
+          "la-classe-a-dallas-philippe-achermann/photo-2.jpg",
           "DES SIGNATURES D'ARTISTES",
+          "/collections/editions-moins-de-100",
           "Pour les plus petits budgets",
         ),
       ],
@@ -865,21 +960,38 @@ async function buildContent(
       visuals: [
         visual("accueil/01-header-mega-menu/10-", "SCIMOC", "Nouvelles toiles"),
         visual("accueil/01-header-mega-menu/11-", "THIERRY RASINE"),
-        visual("accueil/01-header-mega-menu/12-", "PASCALE JACQUEMOND"),
+        // Pascale Jacquemond n'a pas d'œuvre importée (D19) : remplacée par Samsofy.
+        artworkVisual(
+          "zombie-fighter-samsofy/photo-1.jpg",
+          "SAMSOFY",
+          "/collections/samsofy",
+          "Photographe",
+        ),
       ],
     },
     {
       label: "CARTE CADEAU",
       href: "/carte-cadeau",
-      text: "Offrez une œuvre au choix : une carte cadeau de 50 à 500 €, valable sur tout le site.",
+      text: "Offrez une œuvre au choix : une carte cadeau de 50 à 500 €, valable sur tout le site.",
       columns: [
         {
           title: null,
           links: [{ label: "Offrir une carte cadeau", href: "/carte-cadeau", enabled: true }],
         },
       ],
-      // Le visuel du partenaire porte sa marque (D22) : visuel Art Éclat à fournir.
-      visuals: [],
+      // Le visuel du partenaire porte sa marque (D22) : carte générée à partir du logo, puis
+      // deux idées de cadeaux (visuels de la section « Nos sélections »).
+      visuals: [
+        {
+          image: `${BUCKET}/${GIFT_CARD_VISUAL}`,
+          title: "LA CARTE CADEAU ART ÉCLAT",
+          subtitle: "De 50 à 500 €, valable sur tout le site",
+          href: "/carte-cadeau",
+          enabled: true,
+        },
+        visual("accueil/04-selections-noel/02-", "DES CADEAUX SOUS 350 €"),
+        visual("accueil/04-selections-noel/01-", "DE L'ART À MOINS DE 60 €"),
+      ],
     },
   ];
 
@@ -889,7 +1001,7 @@ async function buildContent(
       links: [
         { label: "Qui sommes-nous", href: "/pages/qui-sommes-nous" },
         { label: "Comment acheter", href: "/pages/comment-acheter" },
-        { label: "Paiement par virement", href: "/pages/paiement-par-virement" },
+        { label: "Paiement sécurisé", href: "/pages/paiement-securise" },
         { label: "Livraison", href: "/pages/livraison" },
         { label: "FAQ", href: "/faq" },
         { label: "Contact", href: "/contact" },
@@ -927,7 +1039,7 @@ async function buildContent(
   ];
 
   report.toReplace.push(
-    "Menu « Carte cadeau » : aucun visuel (celui du partenaire porte sa marque).",
+    "Menu « Carte cadeau » : visuel généré à partir du logo (celui du partenaire porte sa marque), à remplacer par une photo si souhaité.",
     "Pied de page « Tableaux pour salon » (spec 7.6) remplacé par « Pop art » : aucune règle ne permet de savoir quelles œuvres conviennent à un salon.",
   );
 
@@ -994,6 +1106,16 @@ async function main() {
   const stored = await uploadFiles(supabase);
 
   if (supabase) {
+    const gift = await giftCardVisual();
+    await withRetry(async () => {
+      const { error } = await supabase.storage.from(BUCKET).upload(GIFT_CARD_VISUAL, gift, {
+        contentType: "image/jpeg",
+        cacheControl: "31536000",
+        upsert: true,
+      });
+      if (error) throw new Error(error.message);
+    });
+
     // Collections citées par un menu ou une section d'accueil.
     const used = new Set(
       manifest

@@ -87,6 +87,7 @@ async function Results({ searchParams }: Pick<PageProps<"/recherche">, "searchPa
             <Reveal as="li" key={a.slug} index={i % 8}>
               <ProductCard
                 data={{
+                  slug: a.slug,
                   href: `/oeuvres/${a.slug}`,
                   title: a.title,
                   artist: a.artist_name,

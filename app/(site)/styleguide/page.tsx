@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 
 const cards: ProductCardData[] = [
   {
+    slug: "demo-disponible",
     href: "#",
     title: "Masque à gaz",
     artist: "Artiste factice",
@@ -22,6 +23,7 @@ const cards: ProductCardData[] = [
     status: "available",
   },
   {
+    slug: "demo-reservee",
     href: "#",
     title: "Œuvre réservée",
     artist: "Artiste factice",
@@ -32,6 +34,7 @@ const cards: ProductCardData[] = [
     status: "reserved",
   },
   {
+    slug: "demo-vendue",
     href: "#",
     title: "Œuvre vendue",
     artist: "Artiste factice",

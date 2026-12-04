@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { IconBag, IconHeart, IconMenu, IconSearch, IconUser } from "@/components/ui/icons";
+import { useLocalList } from "@/lib/catalog/local-lists";
 import { DesktopNav } from "./DesktopNav";
 import { MobileMenu } from "./MobileMenu";
 import { SearchPanel } from "./SearchPanel";
@@ -65,12 +66,28 @@ export function HeaderShell({ menus, announcements, whatsapp }: HeaderShellProps
     };
   }, []);
 
+  const favoriteCount = useLocalList("favorites").length;
   const megaOpen = megaIndex !== null;
   const isHidden = hidden && !megaOpen;
+
+  // Hauteur visible de l'en-tête, pour les éléments collés juste dessous (barre des collections).
+  const shellRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = shellRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const update = () =>
+      root.style.setProperty("--header-offset", isHidden ? "0px" : `${el.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isHidden]);
 
   return (
     <>
       <div
+        ref={shellRef}
         data-hidden={isHidden}
         className="site-header sticky top-0 z-40 transition-transform duration-300 ease-out data-[hidden=true]:-translate-y-full motion-reduce:transition-none"
         style={{ viewTransitionName: "site-header" }}
@@ -129,9 +146,21 @@ export function HeaderShell({ menus, announcements, whatsapp }: HeaderShellProps
               <Link
                 href="/favoris"
                 className={`${iconButton} hidden lg:grid`}
-                aria-label="Mes favoris"
+                aria-label={
+                  favoriteCount
+                    ? `Mes favoris (${favoriteCount} œuvre${favoriteCount > 1 ? "s" : ""})`
+                    : "Mes favoris"
+                }
               >
                 <IconHeart />
+                {favoriteCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-text px-1 text-[10px] font-semibold leading-none text-bg-alt"
+                  >
+                    {favoriteCount > 99 ? "99+" : favoriteCount}
+                  </span>
+                )}
               </Link>
               <button
                 type="button"
