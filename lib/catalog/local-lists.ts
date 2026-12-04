@@ -5,14 +5,19 @@ import { useSyncExternalStore } from "react";
 /**
  * Listes gardées dans le navigateur du visiteur (slugs d'œuvres) :
  * - favoris (spec 11.3), synchronisés avec `wishlists` une fois connecté (phase 8) ;
- * - œuvres récemment consultées (9.2), alimentées par la fiche œuvre (phase 5).
+ * - œuvres récemment consultées (9.2), alimentées par la fiche œuvre (phase 5) ;
+ * - artistes suivis depuis ce navigateur (bouton « Suivre » de la fiche, 10.1).
  * Lecture et écriture protégées : navigation privée, stockage bloqué ou plein → liste vide.
  */
 
-type ListName = "favorites" | "recent";
+type ListName = "favorites" | "recent" | "follows";
 
-const KEYS: Record<ListName, string> = { favorites: "ae:favoris", recent: "ae:recemment-vus" };
-const LIMITS: Record<ListName, number> = { favorites: 200, recent: 12 };
+const KEYS: Record<ListName, string> = {
+  favorites: "ae:favoris",
+  recent: "ae:recemment-vus",
+  follows: "ae:artistes-suivis",
+};
+const LIMITS: Record<ListName, number> = { favorites: 200, recent: 12, follows: 100 };
 const EMPTY: string[] = [];
 
 const listeners = new Set<() => void>();
@@ -85,7 +90,12 @@ export function removeFavorite(slug: string) {
   );
 }
 
-/** À appeler depuis la fiche œuvre (phase 5). */
+/** Appelé à chaque visite d'une fiche œuvre : l'œuvre passe en tête de l'historique. */
 export function rememberViewed(slug: string) {
   write("recent", [slug, ...read("recent").filter((s) => s !== slug)]);
+}
+
+/** Artiste suivi depuis ce navigateur (l'abonnement lui-même est enregistré côté serveur). */
+export function rememberFollow(artistSlug: string) {
+  write("follows", [artistSlug, ...read("follows").filter((s) => s !== artistSlug)]);
 }

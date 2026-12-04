@@ -18,7 +18,7 @@ export function WhatsAppButton({ href }: { href: string | null }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Nous écrire sur WhatsApp (nouvelle fenêtre)"
-      className="fixed bottom-5 right-5 z-30 grid size-14 place-items-center rounded-full bg-[#25d366] text-white shadow-[0_6px_20px_rgb(0_0_0/0.18)] transition-transform duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-text motion-reduce:transition-none"
+      className="whatsapp-float fixed bottom-5 right-5 z-30 grid size-14 place-items-center rounded-full bg-[#25d366] text-white shadow-[0_6px_20px_rgb(0_0_0/0.18)] transition-transform duration-300 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-text motion-reduce:transition-none"
     >
       <IconWhatsApp />
     </a>

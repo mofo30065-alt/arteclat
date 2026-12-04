@@ -392,7 +392,188 @@ html:has(.drawer[open]) {
   animation: ae-page-in 300ms var(--ease-page) both;
 }
 
+/* ---------------------------------------------------------------------------
+ * Fiche œuvre (spec 10)
+ * ------------------------------------------------------------------------- */
+
+/* Rail de photos : défilement au doigt sur mobile, piloté par les miniatures sur ordinateur. */
+.artwork-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.artwork-track::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .artwork-track {
+    overflow-x: hidden;
+  }
+}
+.artwork-stage {
+  position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  /* Mobile : hauteur calée sur la photo la plus haute (rapport plafonné), sans vide autour. */
+  aspect-ratio: 1 / var(--stage-ratio, 1);
+  /* Marge de 2 px : le bord de la photo voisine ne dépasse pas à l'arrondi près. */
+  padding-inline: 2px;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+@media (min-width: 1024px) {
+  .artwork-stage {
+    aspect-ratio: auto;
+    height: min(calc(100svh - var(--header-offset, 0px) - 64px), 900px);
+    min-height: 420px;
+    place-items: start center;
+  }
+}
+/* Cadre à la taille exacte de la photo (proportions réelles), pour y poser le cœur. */
+.artwork-frame {
+  position: relative;
+  aspect-ratio: var(--ratio);
+  width: min(100cqw, 100cqh * var(--ratio));
+}
+/* Colonne d'informations collante pendant le défilement de la galerie. */
+@media (min-width: 1024px) {
+  .artwork-info {
+    position: sticky;
+    top: calc(var(--header-offset, 0px) + 24px);
+    transition: top 300ms ease-out;
+  }
+}
+
+/* Visionneuse plein écran */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #0f0f0f;
+  color: #fff;
+  opacity: 0;
+  transition:
+    opacity 200ms ease,
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+.lightbox[open] {
+  opacity: 1;
+}
+@starting-style {
+  .lightbox[open] {
+    opacity: 0;
+  }
+}
+.lightbox::backdrop {
+  background: #0f0f0f;
+}
+
+/* Barre d'achat mobile (10.3) */
+.buy-bar {
+  transform: translateY(100%);
+  transition: transform 300ms cubic-bezier(0.215, 0.61, 0.355, 1);
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.buy-bar[data-visible="true"] {
+  transform: none;
+}
+@media (max-width: 1023px) {
+  html[data-buy-bar="true"] .whatsapp-float {
+    bottom: 96px;
+  }
+}
+.whatsapp-float {
+  transition:
+    bottom 300ms ease,
+    transform 300ms ease;
+}
+
+/* Compteur du panier : petit rebond à chaque ajout (6.11). */
+.cart-count {
+  animation: ae-bump 300ms ease;
+}
+@keyframes ae-bump {
+  50% {
+    transform: scale(1.2);
+  }
+}
+
+/* Carrousels d'œuvres (6.13) */
+.carousel-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 1rem * 0.6) / 1.6);
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 0.25rem;
+}
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+.carousel-item {
+  scroll-snap-align: start;
+}
+@media (min-width: 768px) {
+  .carousel-track {
+    grid-auto-columns: calc((100% - 2rem * 3) / 4);
+    gap: 2rem;
+  }
+}
+@media (min-width: 1280px) {
+  .carousel-track {
+    grid-auto-columns: calc((100% - 2rem * 4) / 5);
+  }
+}
+.carousel-arrow {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.carousel:hover .carousel-arrow,
+.carousel-arrow:focus-visible {
+  opacity: 1;
+}
+
+/* Texte riche (descriptions, biographies) */
+.rich-text > * + * {
+  margin-top: 0.75em;
+}
+.rich-text ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.rich-text a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rich-text strong {
+  color: var(--color-text, inherit);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .buy-bar,
+  .whatsapp-float,
+  .artwork-info,
+  .carousel-arrow {
+    transition: none;
+  }
+  .cart-count {
+    animation: none;
+  }
+  .lightbox {
+    transition-duration: 150ms;
+  }
   [data-reveal] {
     transition: opacity 150ms ease;
     transition-delay: 0ms;

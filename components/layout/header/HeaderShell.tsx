@@ -4,9 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CartDrawer } from "@/components/cart/CartDrawer";
+import { CartDrawer, type CartSettings } from "@/components/cart/CartDrawer";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { IconBag, IconHeart, IconMenu, IconSearch, IconUser } from "@/components/ui/icons";
+import { onOpenCart, useCart } from "@/lib/cart/store";
 import { useLocalList } from "@/lib/catalog/local-lists";
 import { DesktopNav } from "./DesktopNav";
 import { MobileMenu } from "./MobileMenu";
@@ -17,6 +18,7 @@ type HeaderShellProps = {
   menus: ResolvedHeaderMenu[];
   announcements: string[];
   whatsapp: string | null;
+  cart: CartSettings;
 };
 
 type Panel = "menu" | "search" | "cart" | null;
@@ -29,7 +31,7 @@ const iconButton =
  * Collant et « intelligent » (6.5) : se masque en défilant vers le bas, réapparaît dès
  * qu'on remonte ; reste visible tant qu'un méga-menu est ouvert.
  */
-export function HeaderShell({ menus, announcements, whatsapp }: HeaderShellProps) {
+export function HeaderShell({ menus, announcements, whatsapp, cart }: HeaderShellProps) {
   const [megaIndex, setMegaIndex] = useState<number | null>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [hidden, setHidden] = useState(false);
@@ -67,6 +69,19 @@ export function HeaderShell({ menus, announcements, whatsapp }: HeaderShellProps
   }, []);
 
   const favoriteCount = useLocalList("favorites").length;
+  const cartCount = useCart().reduce((n, i) => n + i.qty, 0);
+
+  // Ajout au panier depuis une fiche (6.11) : le tiroir s'ouvre et le compteur fait un rebond.
+  const [bump, setBump] = useState(0);
+  useEffect(
+    () =>
+      onOpenCart(() => {
+        setMegaIndex(null);
+        setPanel("cart");
+        setBump((b) => b + 1);
+      }),
+    [],
+  );
   const megaOpen = megaIndex !== null;
   const isHidden = hidden && !megaOpen;
 
@@ -165,11 +180,22 @@ export function HeaderShell({ menus, announcements, whatsapp }: HeaderShellProps
               <button
                 type="button"
                 className={`${iconButton} -mr-2 lg:mr-0`}
-                aria-label="Panier"
+                aria-label={
+                  cartCount ? `Panier (${cartCount} œuvre${cartCount > 1 ? "s" : ""})` : "Panier"
+                }
                 aria-haspopup="dialog"
                 onClick={() => setPanel("cart")}
               >
                 <IconBag />
+                {cartCount > 0 && (
+                  <span
+                    key={bump}
+                    aria-hidden="true"
+                    className="cart-count absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-text px-1 text-[10px] font-semibold leading-none text-bg-alt"
+                  >
+                    {cartCount > 99 ? "99+" : cartCount}
+                  </span>
+                )}
               </button>
             </div>
           </div>
@@ -191,7 +217,7 @@ export function HeaderShell({ menus, announcements, whatsapp }: HeaderShellProps
         whatsapp={whatsapp}
       />
       <SearchPanel open={panel === "search"} onClose={() => setPanel(null)} />
-      <CartDrawer open={panel === "cart"} onClose={() => setPanel(null)} />
+      <CartDrawer open={panel === "cart"} onClose={() => setPanel(null)} settings={cart} />
     </>
   );
 }

@@ -53,4 +53,5 @@ Les deux imports se relancent sans créer de doublon : `import:catalogues` d'abo
 - [x] Phase 2 : import des œuvres (899 après l'ajout du 04/12), des photos, des images du site, de l'accueil et des menus
 - [x] Phase 3 : bandeau d'annonce, en-tête et méga-menus, menu mobile, recherche, pied de page, tiroirs, transitions, WhatsApp, cookies
 - [x] Phase 4 : pages collection (`/collections/[slug]`), filtres, tri, densité de grille, pagination, URL partageables, favoris (`/favoris`), page 404
-- [ ] Phases 5 à 11 : voir la section 21 du cahier des charges
+- [x] Phase 5 : fiche œuvre (`/oeuvres/[slug]`), galerie et visionneuse, disponibilité, accordéons, formats de tirage, panier (tiroir), recommandations, barre d'achat mobile, JSON-LD
+- [ ] Phases 6 à 11 : voir la section 21 du cahier des charges

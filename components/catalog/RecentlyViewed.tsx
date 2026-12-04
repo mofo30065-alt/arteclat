@@ -3,7 +3,13 @@
 import { LocalCardList } from "./LocalCardList";
 
 /** Section « Œuvres récemment consultées » (9.2, 8), masquée tant qu'il n'y a pas d'historique. */
-export function RecentlyViewed({ exclude }: { exclude?: string }) {
+export function RecentlyViewed({
+  exclude,
+  title = "Œuvres récemment consultées",
+}: {
+  exclude?: string;
+  title?: string;
+}) {
   return (
     <LocalCardList
       list="recent"
@@ -18,7 +24,7 @@ export function RecentlyViewed({ exclude }: { exclude?: string }) {
             id="recemment-vus"
             className="mb-10 text-center font-heading text-[20px] uppercase tracking-[0.06em]"
           >
-            Œuvres récemment consultées
+            {title}
           </h2>
           {cards}
         </section>

@@ -191,3 +191,30 @@ Dugudus et Katsuko Kuroya avaient été créés comme collections vides et masqu
 ### D41. « Tout voir » : un mélange de toutes les gammes de prix
 Demande du propriétaire : en ouvrant une collection (« Tout voir », « Voir toutes les œuvres »), le visiteur doit voir d'emblée des œuvres de tous les prix, pas une page entière d'éditions à 60 €. Avant ce changement, l'ordre par défaut suivait la date d'import, et la dernière vague importée (des tirages à 60–75 €) occupait toute la première page de « Toutes les œuvres ».
 L'ordre « Pertinence » (par défaut) découpe désormais l'écart de prix de la collection en 4 gammes sur une échelle logarithmique (pour tout le catalogue : environ 40–150 €, 150–580 €, 580–2 200 €, 2 200–8 500 €), puis puise une œuvre dans chaque gamme à tour de rôle, dans un ordre qui change à chaque tour. Des gammes de même effectif auraient laissé la moitié de chaque page aux tirages de moins de 100 € (404 œuvres disponibles sur 797). Les gammes hautes, moins fournies, s'épuisent après quelques pages : les dernières pages contiennent surtout des éditions abordables. Il évite aussi deux œuvres du même artiste à la suite quand c'est possible. L'ordre est stable (calculé à partir du slug, pas au hasard), ce qui garde la pagination fiable. L'ordre manuel d'une collection reste prioritaire, les réservées et les vendues restent après les disponibles, et « Nouveautés » garde l'ordre chronologique. Les tris explicites (prix, nouveautés, dimensions) sont inchangés.
+
+## 2026-12-04 — Phase 5 : fiche œuvre
+
+### D42. Accordéons de la fiche générés à partir des données
+- **« À propos de l'œuvre »** : la description de l'œuvre (`description_html`), sinon l'accordéon importé du même nom.
+- **« Caractéristiques & style »** : liste reconstruite à chaque affichage à partir des champs (artiste, titre, type, style, sujet, technique, support, dimensions ou formats, couleurs, format, signature, référence). Suivent les liens « À découvrir aussi » vers les styles, le format et la collection de l'artiste. Corriger un champ dans l'admin (phase 9) corrige donc la fiche.
+- **« Authenticité & certificat »** et **« Livraison, paiement & rétractation »** : textes Art Éclat communs à toutes les œuvres, avec les montants et délais de `settings`. Les versions importées sont ignorées : elles décrivaient des services du partenaire (collection personnelle, partage de photo) qui n'existent pas ici. Le bloc d'authenticité porte la mention de D24, « Œuvre confiée par l'artiste, vendue et expédiée par Art Éclat ».
+- **« À propos de [ARTISTE] »** : biographie de l'artiste, accordéon masqué si elle est vide.
+
+### D43. Fiches pré-calculées
+Les 48 premières œuvres de « Toutes les œuvres » (ordre par défaut) sont calculées à la construction. Les autres le sont à la première visite, puis gardées en cache. La fiche est invalidée avec le catalogue (`artworks`) ou seule (`artwork:<slug>`). Comme pour les collections (D39), une œuvre inconnue affiche « Page introuvable » avec `noindex`.
+
+### D44. Libellés de la fiche selon D34
+- Disponibilité : « Disponible — expédiée sous 3 à 5 jours ouvrés après réception du **paiement** » (et non « du virement »).
+- Mini-réassurance : « Paiement sécurisé — œuvre réservée à votre nom 7 jours après la commande » (lien vers `/pages/paiement-securise`), « Livraison assurée : 60 €, emballage sur mesure », « 14 jours pour changer d'avis ». La ligne « gratuit et sans partage de vos données bancaires » de la spec n'est pas reprise, car elle ne serait plus vraie une fois la carte activée.
+- Le bouton WhatsApp « Une question sur cette œuvre ? » n'apparaît que si un numéro est saisi dans les réglages (aucun numéro inventé).
+
+### D45. Panier dès la phase 5
+« Ajouter au panier » doit fonctionner sur la fiche (6.11). Le panier est donc posé dès maintenant : stockage dans le navigateur (œuvre, format, quantité, jamais de prix), relecture côté serveur à chaque ouverture du tiroir, retrait annoncé d'une œuvre devenue réservée ou vendue, compteur dans l'en-tête. Le tiroir indique déjà les moyens de paiement (« Paiement sécurisé par virement bancaire (carte bancaire bientôt disponible) », obligation 14.1, D34). Le bouton « Passer la commande » mène à `/commande`, créée en phase 7 avec la page panier et la note de commande.
+
+### D46. « Suivre » et « Être prévenu » sans compte
+Les deux boutons demandent seulement une adresse e-mail. Les inscriptions sont enregistrées côté serveur (`artist_follows`, `availability_alerts`, tables fermées au public), avec un champ piège contre les robots. L'artiste suivi est aussi mémorisé dans le navigateur pour afficher « Suivi ». Les e-mails correspondants partent avec les e-mails transactionnels (phase 8), avec un lien de désinscription.
+
+### D47. Galerie et recommandations
+- Galerie : un seul jeu d'images sert aux deux affichages. Sur ordinateur, les miniatures pilotent le rail ; sur mobile, on fait défiler au doigt, avec des points. Sur mobile, la hauteur suit la 1re photo. La visionneuse permet le zoom à la molette, au pincement, au double clic, aux boutons et aux touches + et −, l'image se déplace une fois zoomée, et on passe d'une photo à l'autre au doigt ou aux flèches.
+- « Du même artiste » : jusqu'à 12 œuvres disponibles, à partir de 2.
+- « Vous aimerez aussi » : même catalogue (3 points), style commun (2), prix à ± 40 % (2), même format (1) ; au moins 3 points, au plus 2 œuvres par artiste, sans l'artiste de la fiche.

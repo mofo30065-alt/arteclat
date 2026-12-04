@@ -29,6 +29,8 @@ export type PublicSettings = {
     shipping_delay_label: string;
     withdrawal_days: number;
     transparent_header: boolean;
+    /** Option « Carte bancaire ou prépayée — bientôt disponible » au checkout (D34). */
+    show_card_unavailable?: boolean;
   };
   contact: {
     whatsapp_number: string | null;

@@ -20,6 +20,11 @@ export async function SiteHeader() {
       menus={menus}
       announcements={settings.announcements ?? []}
       whatsapp={whatsappHref(settings.contact)}
+      cart={{
+        shippingCents: settings.shop.shipping_cents,
+        reservationDays: settings.shop.reservation_days,
+        cardSoon: settings.shop.show_card_unavailable === true,
+      }}
     />
   );
 }
