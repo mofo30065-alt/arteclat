@@ -55,12 +55,12 @@ test.describe("accueil : ordinateur", () => {
     await expect(page.locator("main")).not.toContainText(/virement/i);
   });
 
-  test("carrousel hero : lecture automatique 4 s, pause au survol et bouton pause", async ({
+  test("carrousel hero : lecture automatique 2,5 s, pause au survol et bouton pause", async ({
     page,
   }) => {
     await open(page);
     const first = await currentDot(page).getAttribute("aria-label");
-    await expect(currentDot(page)).not.toHaveAttribute("aria-label", first!, { timeout: 7_000 });
+    await expect(currentDot(page)).not.toHaveAttribute("aria-label", first!, { timeout: 4_500 });
 
     // Au survol, le carrousel s'arrête.
     await hero(page).hover();

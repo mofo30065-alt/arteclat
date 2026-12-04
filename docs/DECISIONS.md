@@ -246,3 +246,6 @@ Deux des quatre diapositives prévues étaient désactivées : la galerie du par
 - Le cache de l'accueil se rafraîchit en quelques minutes. L'admin (phase 9) le videra immédiatement à chaque modification.
 - Titre H1 de la page, lu par les lecteurs d'écran : « Art Éclat, galerie d'art contemporain en ligne ».
 
+
+### D52. Carrousel d'accueil toutes les 2,5 s (décision du propriétaire)
+La lecture automatique du carrousel passe de 4 s (spec 6.3) à 2,5 s. La transition en fondu-zoom dure toujours 1 s. Les pauses (survol, focus clavier, onglet caché, bouton pause) et l'absence de lecture automatique en mouvement réduit sont inchangées.

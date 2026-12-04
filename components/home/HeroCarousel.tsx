@@ -7,11 +7,12 @@ import { IconChevronDown } from "@/components/ui/icons";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import type { Slide } from "@/lib/home/sections";
 
-const DELAY = 4000;
+// 2,5 s à la demande du propriétaire (D52 ; la spec 6.3 prévoyait 4 s).
+const DELAY = 2500;
 
 /**
  * Carrousel d'accueil (spec 8.3, 6.3) : diapositives plein écran, lecture automatique toutes
- * les 4 s, en pause au survol, au focus clavier, onglet caché ou sur demande (bouton pause,
+ * les 2,5 s (D52), en pause au survol, au focus clavier, onglet caché ou sur demande (bouton pause,
  * WCAG 2.2.2). Glissement au doigt, transition en fondu-zoom (1,06 → 1 en 1 s), points en bas
  * à droite, bouton « ↓ » vers la section suivante. Mouvement réduit : ni lecture automatique
  * ni zoom, simple fondu.
