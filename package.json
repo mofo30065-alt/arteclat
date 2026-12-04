@@ -14,6 +14,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "admin:create": "tsx --env-file=.env.local scripts/create-admin.ts",
+    "import:catalogues": "tsx --env-file=.env.local scripts/import-catalogues.ts",
+    "import:images-site": "tsx --env-file=.env.local scripts/import-images-site.ts",
     "db:types": "supabase gen types typescript --project-id urulvvihjcbazuztvdip --schema public > lib/database.types.ts",
     "test:db": "node --env-file=.env.local node_modules/vitest/vitest.mjs run --config vitest.integration.config.mts"
   },
@@ -40,6 +42,7 @@
     "eslint-config-prettier": "^10.1.9",
     "jsdom": "^31.0.1",
     "prettier": "^3.10.2",
+    "sharp": "^0.35.6",
     "supabase": "^3.5.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",

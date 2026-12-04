@@ -66,3 +66,35 @@ La spec (13.1) prévoit un paramètre unique. Les deux sont stockés séparémen
 - `pg_cron` activé en phase 8 avec les relances.
 - Connexion admin sur `/connexion` (page partagée avec les clients en phase 8) ; `/admin/*` renvoie un vrai 404 aux non-admins.
 - Politiques d'écriture admin gardées en « for all » : la migration qui les scindait (optimisation recommandée par l'analyseur) a été refusée à la confirmation ; gain négligeable à 550 œuvres.
+
+## 2026-12-04 — Phase 2 (import des données)
+
+### D14. Photographies vendues en plusieurs formats (décision du propriétaire)
+42 photographies sont proposées en 4 ou 5 formats de tirage, chacun à son prix (ex. 24 × 36 cm à 60 €, 60 × 90 cm sur aluminium à 360 €). Nouvelle table `artwork_variants` (libellé, dimensions, finition, prix, actif). L'acheteur choisit son format sur la fiche ; `create_order` exige un `variant_id` pour une œuvre qui a des formats actifs, prend le prix du format et le fige dans la ligne de commande (`order_items.variant_id` + `snapshot.variant_label`). Le stock reste porté par l'œuvre : ce sont les exemplaires restants de l'édition, tous formats confondus. `artworks.price_cents` = prix du plus petit format (« à partir de »).
+
+### D15. Pièce unique ou édition, stock
+Les fiches anciennes indiquent parfois « Pièce unique » pour des éditions numérotées. Ordre de priorité : exemplaires numérotés (« 2/40 ») ou formats de tirage → édition ; « N exemplaires », « édition limitée », « tirage limité » → édition ; sinon « Pièce unique » → pièce unique. Stock d'une édition = nombre d'exemplaires numérotés encore disponibles dans la fiche ; 1 si la fiche dit « disponible » sans exemplaire numéroté. Ce choix prudent évite de vendre un exemplaire qui n'existe plus ; le propriétaire ajuste le stock dans l'admin (liste dans `docs/import-report.md`).
+
+### D16. Nettoyage des descriptions
+Accordéons gardés : « À propos de l'œuvre », « Caractéristiques & style », « Authenticité & certificat », « À propos de [ARTISTE] ». Retirés : « Livraison, échange & avantages » (90 jours, bourse des échanges, retrait en galerie) et « Options de tirage » (remplacé par le choix du format). Dans le texte : liens vers le site partenaire, paragraphes « À découvrir aussi », mentions de galerie physique et phrases tronquées dans la fiche d'origine sont retirés ; « Art Génération » devient « Art Éclat » uniquement dans les phrases sur le certificat et la livraison. La liste « Caractéristiques » est reconstruite à partir des champs normalisés (« Toile sur châssis » au lieu de « TOILE SUR CHASSIS ») et ajoutée aux 192 fiches qui n'en avaient pas. Les tags techniques du partenaire (`seo-*`, `Paris`, `Galerie Lyon`…) ne sont pas importés.
+
+### D17. Photos compressées avant envoi
+Le projet Supabase est sur l'offre gratuite (1 Go de stockage) ; les photos font 911 Mo et les images du site 83 Mo. Chaque image est ramenée à 2 000 px au plus sur son grand côté, en qualité 82 (différence invisible à l'écran). Les PNG sans transparence deviennent des JPEG. La spec demandait la taille d'origine : elle est conservée tant qu'elle ne dépasse pas 2 000 px.
+
+### D18. Relancer l'import
+Une œuvre déjà importée (même URL d'origine) garde son slug et **son état de vente** (statut, stock, réservation) : après le premier import, c'est le site qui fait foi (une commande en cours ne doit pas être écrasée). Les autres champs sont mis à jour. Les collections, liens et textes modifiés dans l'admin sont conservés ; l'accueil et les menus ne sont créés que s'ils sont vides (`--reset-content` pour les régénérer).
+
+### D19. Collections vides
+Une collection citée par un menu ou l'accueil mais sans œuvre importée (Art brut, Miss.Tic, Dugudus, Pascale Jacquemond…) est créée **masquée** ; l'entrée de menu ou d'accueil qui y renvoie est désactivée. Aucun lien ne mène à une page vide. Elles se réactivent dans l'admin quand des œuvres arrivent.
+
+### D20. Œuvre présente dans deux catalogues
+« D'après Otto Dix » (Philippe Achermann) est dans « Éditions d'art » et « Dessins sur papier » avec la même URL : importée une fois (549 œuvres au lieu de 550), catalogue principal Éditions d'art, et reliée aussi à Dessins sur papier par `artwork_categories`.
+
+### D21. Chemins d'images et visuels de catalogue
+`categories.image_path`, `artists.photo_path` et les visuels de `home_sections` / `menus` sont préfixés par le bucket (`site/categories/tarek.jpg`, `artworks/<slug>/photo-2.jpg`) ; `artwork_images.path` reste relatif au bucket `artworks`. Aucun visuel n'est fourni pour les catalogues Tableaux, Dessins et Photographies : ils reçoivent la photo en situation d'une de leurs œuvres disponibles, modifiable dans l'admin.
+
+### D22. Images du partenaire non reprises
+Non envoyés : logo, favicon et image de partage du partenaire, visuel « 90 jours pour changer », carte cadeau à son nom et à son adresse, photos de ses galeries de Paris et Lyon (section « Nos galeries », diapositive n° 2 du carrousel). Deux photos de sa galerie restent utilisées là où la spec les place (fond des « Arguments », bloc « Qui sommes-nous ») ; elles sont signalées « à remplacer » dans `docs/import-report-site.md`, car Art Éclat n'a pas de lieu d'exposition.
+
+### D23. Textes de l'accueil
+Annexe 24.1 sans la phrase sur le partenariat avec Art Génération (« à conserver uniquement si le partenaire l'autorise »). Les chiffres des « Arguments » sont calculés sur le catalogue (« plus de 50 artistes », prix minimum réel) au lieu de « + 100 artistes » et « à partir de 20 € », qui ne correspondent pas aux œuvres importées. Les durées et montants viennent de `settings` à l'affichage (`{{reservation_days}}`, `{{shipping_price}}`, `{{shipping_delay}}`). « Des centaines d'éditions » devient « Des éditions limitées » (150 éditions importées). L'artiste phare est celui qui a le plus de tableaux disponibles (Rico Sab, cité par la spec, n'a pas d'œuvre importée) ; il se change dans l'admin.

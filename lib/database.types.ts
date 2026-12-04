@@ -184,6 +184,67 @@ export type Database = {
           },
         ];
       };
+      artwork_variants: {
+        Row: {
+          artwork_id: string;
+          created_at: string;
+          enabled: boolean;
+          finish: string | null;
+          height_cm: number | null;
+          id: string;
+          label: string;
+          position: number;
+          price_cents: number;
+          sku: string | null;
+          updated_at: string;
+          width_cm: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          artwork_id: string;
+          created_at?: string;
+          enabled?: boolean;
+          finish?: string | null;
+          height_cm?: number | null;
+          id?: string;
+          label: string;
+          position?: number;
+          price_cents: number;
+          sku?: string | null;
+          updated_at?: string;
+          width_cm?: number | null;
+        };
+        Update: {
+          artwork_id?: string;
+          created_at?: string;
+          enabled?: boolean;
+          finish?: string | null;
+          height_cm?: number | null;
+          id?: string;
+          label?: string;
+          position?: number;
+          price_cents?: number;
+          sku?: string | null;
+          updated_at?: string;
+          width_cm?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "artwork_variants_artwork_id_fkey";
+            columns: ["artwork_id"];
+            isOneToOne: false;
+            referencedRelation: "artworks";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "artwork_variants_artwork_id_fkey";
+            columns: ["artwork_id"];
+            isOneToOne: false;
+            referencedRelation: "v_artworks_public";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       artworks: {
         Row: {
           accordions: Json | null;
@@ -765,6 +826,7 @@ export type Database = {
           quantity: number;
           snapshot: NonNullable<Json>;
           unit_price_cents: number;
+          variant_id: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -775,6 +837,7 @@ export type Database = {
           quantity?: number;
           snapshot: NonNullable<Json>;
           unit_price_cents: number;
+          variant_id?: string | null;
         };
         Update: {
           artwork_id?: string | null;
@@ -784,6 +847,7 @@ export type Database = {
           quantity?: number;
           snapshot?: NonNullable<Json>;
           unit_price_cents?: number;
+          variant_id?: string | null;
         };
         Relationships: [
           {
@@ -805,6 +869,13 @@ export type Database = {
             columns: ["order_id"];
             isOneToOne: false;
             referencedRelation: "orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_items_variant_id_fkey";
+            columns: ["variant_id"];
+            isOneToOne: false;
+            referencedRelation: "artwork_variants";
             referencedColumns: ["id"];
           },
         ];

@@ -135,6 +135,59 @@ begin
 end;
 $t$;
 
+-- Formats de tirage (D14) : prix par format, stock partagé, format obligatoire.
+insert into public.artworks (id, slug, title, artist_id, catalogue_id, price_cents, kind, stock, edition_size)
+  select '00000000-0000-0000-0000-0000000000b5', 'test-sql-photo', 'Photo formats', '00000000-0000-0000-0000-0000000000a1', c.id, 6000, 'edition', 3, 30
+  from public.categories c where c.slug = 'photo';
+insert into public.artwork_variants (id, artwork_id, label, width_cm, height_cm, price_cents, position, enabled) values
+  ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000b5', '24 × 36 cm', 24, 36, 6000, 0, true),
+  ('00000000-0000-0000-0000-0000000000f2', '00000000-0000-0000-0000-0000000000b5', '60 × 90 cm, tirage sur aluminium', 60, 90, 36000, 1, true),
+  ('00000000-0000-0000-0000-0000000000f3', '00000000-0000-0000-0000-0000000000b5', '80 × 120 cm', 80, 120, 90000, 2, false);
+do $t$
+declare
+  o public.orders;
+  addr jsonb := '{"line1":"1 rue Test","postal_code":"75001","city":"Paris","country":"FR"}';
+  meta jsonb := '{"accepted_terms":true,"terms_version":"t"}';
+begin
+  begin
+    o := public.create_order('[{"artwork_id":"00000000-0000-0000-0000-0000000000b5"}]', '{"email":"g@example.com"}', addr, null, meta);
+    insert into r(test, ok) values ('format : obligatoire si l''œuvre en a', false);
+  exception when others then
+    insert into r(test, ok, detail) values ('format : obligatoire si l''œuvre en a', sqlerrm = 'variant_required', sqlerrm);
+  end;
+  begin
+    o := public.create_order('[{"artwork_id":"00000000-0000-0000-0000-0000000000b3","variant_id":"00000000-0000-0000-0000-0000000000f1"}]', '{"email":"g@example.com"}', addr, null, meta);
+    insert into r(test, ok) values ('format : d''une autre œuvre refusé', false);
+  exception when others then
+    insert into r(test, ok, detail) values ('format : d''une autre œuvre refusé', sqlerrm = 'variant_not_found', sqlerrm);
+  end;
+  begin
+    o := public.create_order('[{"artwork_id":"00000000-0000-0000-0000-0000000000b5","variant_id":"00000000-0000-0000-0000-0000000000f3"}]', '{"email":"g@example.com"}', addr, null, meta);
+    insert into r(test, ok) values ('format : désactivé refusé', false);
+  exception when others then
+    insert into r(test, ok, detail) values ('format : désactivé refusé', sqlerrm = 'artwork_unavailable', sqlerrm);
+  end;
+
+  o := public.create_order('[{"artwork_id":"00000000-0000-0000-0000-0000000000b5","variant_id":"00000000-0000-0000-0000-0000000000f1"},
+                             {"artwork_id":"00000000-0000-0000-0000-0000000000b5","variant_id":"00000000-0000-0000-0000-0000000000f2"}]',
+        '{"email":"g@example.com"}', addr, null, meta);
+  insert into r(test, ok, detail) values
+    ('format : prix de chaque format (60 + 360 + 60 €)', o.total_cents = 48000, o.total_cents::text),
+    ('format : stock partagé 3 → 1', (select stock from public.artworks where id = '00000000-0000-0000-0000-0000000000b5') = 1, null),
+    ('format : libellé figé dans la ligne', exists (select 1 from public.order_items where order_id = o.id
+      and variant_id = '00000000-0000-0000-0000-0000000000f2' and snapshot ->> 'variant_label' = '60 × 90 cm, tirage sur aluminium'
+      and unit_price_cents = 36000 and (snapshot ->> 'width_cm')::numeric = 60), null);
+  begin
+    o := public.create_order('[{"artwork_id":"00000000-0000-0000-0000-0000000000b5","variant_id":"00000000-0000-0000-0000-0000000000f1"},
+                               {"artwork_id":"00000000-0000-0000-0000-0000000000b5","variant_id":"00000000-0000-0000-0000-0000000000f2"}]',
+          '{"email":"h@example.com"}', addr, null, meta);
+    insert into r(test, ok) values ('format : stock partagé dépassé refusé', false);
+  exception when others then
+    insert into r(test, ok, detail) values ('format : stock partagé dépassé refusé', sqlerrm = 'artwork_unavailable', sqlerrm);
+  end;
+end;
+$t$;
+
 -- Visiteur anonyme
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
@@ -144,6 +197,7 @@ insert into r(test, ok, detail) select 'anonyme : ne lit pas email_outbox', coun
 insert into r(test, ok, detail) select 'anonyme : ne lit pas page_views', count(*) = 0, count(*)::text from public.page_views;
 insert into r(test, ok) select 'anonyme : public_settings sans « private »', not (public.public_settings() ? 'private');
 insert into r(test, ok) select 'anonyme : public_settings contient l''IBAN', public.public_settings() -> 'bank' ? 'iban';
+insert into r(test, ok, detail) select 'anonyme : lit les formats de tirage', count(*) > 0, count(*)::text from public.artwork_variants;
 
 -- Client connecté (non admin)
 set local role authenticated;
@@ -167,6 +221,11 @@ begin
     update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-00000000c001';
     insert into r(test, ok) values ('client : ne peut pas se promouvoir admin', false);
   exception when others then insert into r(test, ok, detail) values ('client : ne peut pas se promouvoir admin', sqlstate = '42501', sqlerrm); end;
+  begin
+    update public.artwork_variants set price_cents = 1 where artwork_id = '00000000-0000-0000-0000-0000000000b5';
+    insert into r(test, ok, detail) select 'client : ne modifie pas les formats', price_cents = 6000, price_cents::text
+      from public.artwork_variants where id = '00000000-0000-0000-0000-0000000000f1';
+  exception when others then insert into r(test, ok, detail) values ('client : ne modifie pas les formats', true, sqlerrm); end;
   insert into r(test, ok, detail) select 'client : ne lit pas les commandes des autres', count(*) = 0, count(*)::text from public.orders;
 end;
 $t$;

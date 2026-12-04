@@ -22,20 +22,22 @@ Prérequis : Node.js 22 ou plus récent (24 recommandé), npm, git.
 
 ## Commandes
 
-| Commande | Rôle |
-|---|---|
-| `npm run dev` | Serveur de développement |
-| `npm run build` / `npm start` | Build et serveur de production |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | Génère les types des routes Next.js puis vérifie TypeScript |
-| `npm test` | Tests unitaires (Vitest) |
-| `npm run test:e2e` | Tests de parcours (Playwright, ordinateur + mobile) |
-| `npm run format` | Formatage Prettier |
-| `npm run test:db` | Tests d'intégration contre Supabase (RLS, droits), lit `.env.local` |
-| `npm run admin:create` | Crée ou promeut un compte administrateur (demande e-mail et mot de passe) |
-| `npm run db:types` | Régénère `lib/database.types.ts` (après `npx supabase login`) |
+| Commande                      | Rôle                                                                                                                                                                                            |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                 | Serveur de développement                                                                                                                                                                        |
+| `npm run build` / `npm start` | Build et serveur de production                                                                                                                                                                  |
+| `npm run lint`                | ESLint                                                                                                                                                                                          |
+| `npm run typecheck`           | Génère les types des routes Next.js puis vérifie TypeScript                                                                                                                                     |
+| `npm test`                    | Tests unitaires (Vitest)                                                                                                                                                                        |
+| `npm run test:e2e`            | Tests de parcours (Playwright, ordinateur + mobile)                                                                                                                                             |
+| `npm run format`              | Formatage Prettier                                                                                                                                                                              |
+| `npm run test:db`             | Tests d'intégration contre Supabase (RLS, droits), lit `.env.local`                                                                                                                             |
+| `npm run admin:create`        | Crée ou promeut un compte administrateur (demande e-mail et mot de passe)                                                                                                                       |
+| `npm run db:types`            | Régénère `lib/database.types.ts` (après `npx supabase login`)                                                                                                                                   |
+| `npm run import:catalogues`   | Importe les œuvres de `ressources/catalogues/` (options : `-- --dry-run`, `-- --only "1 - Tableaux"`, `-- --skip-images`). Rapport : `docs/import-report.md`                                    |
+| `npm run import:images-site`  | Envoie les images du site, renseigne les images des collections, crée l'accueil et les menus s'ils sont vides (`-- --reset-content` pour les régénérer). Rapport : `docs/import-report-site.md` |
 
-Commandes ajoutées en phase 2 : `npm run import:catalogues`, `npm run import:images-site`.
+Les deux imports se relancent sans créer de doublon : `import:catalogues` d'abord, puis `import:images-site`. Une œuvre déjà importée garde son statut et son stock (voir `docs/DECISIONS.md`, D18).
 
 ## Base de données (Supabase)
 
@@ -47,5 +49,5 @@ Commandes ajoutées en phase 2 : `npm run import:catalogues`, `npm run import:im
 
 - [x] Phase 0 : initialisation du projet
 - [x] Phase 1 : fondations (design, Supabase, RLS, compte admin, paramètres bancaires, table des visites)
-- [ ] Phase 2 : import des 550 œuvres
+- [x] Phase 2 : import des œuvres (549), des photos, des images du site, de l'accueil et des menus
 - [ ] Phases 3 à 11 : voir la section 21 du cahier des charges
