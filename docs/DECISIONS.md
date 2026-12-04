@@ -94,7 +94,22 @@ Une collection citée par un menu ou l'accueil mais sans œuvre importée (Art b
 `categories.image_path`, `artists.photo_path` et les visuels de `home_sections` / `menus` sont préfixés par le bucket (`site/categories/tarek.jpg`, `artworks/<slug>/photo-2.jpg`) ; `artwork_images.path` reste relatif au bucket `artworks`. Aucun visuel n'est fourni pour les catalogues Tableaux, Dessins et Photographies : ils reçoivent la photo en situation d'une de leurs œuvres disponibles, modifiable dans l'admin.
 
 ### D22. Images du partenaire non reprises
-Non envoyés : logo, favicon et image de partage du partenaire, visuel « 90 jours pour changer », carte cadeau à son nom et à son adresse, photos de ses galeries de Paris et Lyon (section « Nos galeries », diapositive n° 2 du carrousel). Deux photos de sa galerie restent utilisées là où la spec les place (fond des « Arguments », bloc « Qui sommes-nous ») ; elles sont signalées « à remplacer » dans `docs/import-report-site.md`, car Art Éclat n'a pas de lieu d'exposition.
+Non envoyés : logo, favicon et image de partage du partenaire, visuel « 90 jours pour changer », carte cadeau à son nom et à son adresse, photos de ses galeries de Paris et Lyon (section « Nos galeries », diapositive n° 2 du carrousel). Les deux photos de sa galerie prévues par la spec (fond des « Arguments », bloc « Qui sommes-nous ») ne sont plus utilisées ni stockées : elles sont remplacées par des œuvres du catalogue en situation (voir D24), car Art Éclat n'a pas de lieu d'exposition.
 
 ### D23. Textes de l'accueil
 Annexe 24.1 sans la phrase sur le partenariat avec Art Génération (« à conserver uniquement si le partenaire l'autorise »). Les chiffres des « Arguments » sont calculés sur le catalogue (« plus de 50 artistes », prix minimum réel) au lieu de « + 100 artistes » et « à partir de 20 € », qui ne correspondent pas aux œuvres importées. Les durées et montants viennent de `settings` à l'affichage (`{{reservation_days}}`, `{{shipping_price}}`, `{{shipping_delay}}`). « Des centaines d'éditions » devient « Des éditions limitées » (150 éditions importées). L'artiste phare est celui qui a le plus de tableaux disponibles (Rico Sab, cité par la spec, n'a pas d'œuvre importée) ; il se change dans l'admin.
+
+## 2026-12-04 — Modèle de vente (décision du propriétaire)
+
+### D24. Art Éclat, intermédiaire en dépôt-vente
+Art Éclat ne possède pas les œuvres : il est intermédiaire entre des artistes et des particuliers. Modèle retenu par le propriétaire : **dépôt-vente (commissionnaire)**. Art Éclat vend en son nom, pour le compte de l'artiste, encaisse le virement sur son propre compte, puis reverse sa part à l'artiste. Le modèle « plateforme », où l'artiste serait le vendeur, est écarté : l'encaissement pour le compte d'un tiers est réglementé.
+
+Pour l'acheteur, rien ne change par rapport à la spec : un seul vendeur (Art Éclat), une facture, un IBAN. La rétractation de 14 jours et les garanties légales sont assurées par Art Éclat. Le régime de TVA reste un paramètre, à faire valider par l'expert-comptable (le régime de la marge est l'une des options).
+
+- **Expédition** : Art Éclat expédie lui-même. Délai et forfait de livraison inchangés (`settings`).
+- **Reversements aux artistes** : pas de suivi dans l'admin (choix du propriétaire), ils sont gérés hors du site. Il n'y a donc pas de taux de commission en base.
+- **Fiche œuvre (phase 5)** : le bloc « Authenticité & certificat » indique « Œuvre confiée par l'artiste, vendue et expédiée par Art Éclat ».
+- **Certificat (phase 8)** : édité par Art Éclat, il nomme l'artiste et reprend la référence de l'œuvre.
+- **CGV (phase 10)** : Art Éclat y figure comme vendeur. L'article « Authenticité » précise que les œuvres sont confiées par les artistes en dépôt-vente.
+- **Stock des éditions** : il appartient à l'artiste. On garde 1 exemplaire tant que l'artiste n'a pas confirmé son stock (D15), et on corrige dans l'admin.
+- **Accueil** : le texte « Qui sommes-nous » décrit ce rôle d'intermédiaire. Les photos de la galerie du partenaire sont remplacées par des œuvres du catalogue en situation : OBEY, « Ominous Ripples », en fond des « Arguments » ; L'Oiseau noir, « J'aime le chaos », pour « Qui sommes-nous ». Les deux se changent dans l'admin.

@@ -54,6 +54,10 @@ const EXCLUDED: { test: RegExp; reason: string }[] = [
     test: /^accueil\/03-slideshow-hero\/02-/,
     reason: "intérieur de la galerie physique du partenaire",
   },
+  {
+    test: /^accueil\/(12-arguments-scroll|13-qui-sommes-nous)\//,
+    reason: "galerie physique du partenaire (remplacée par des œuvres en situation, D24)",
+  },
 ];
 
 const report = {
@@ -627,7 +631,8 @@ async function buildContent(
     {
       type: "arguments",
       content: {
-        background: img("accueil/12-arguments-scroll/01-image.jpg"),
+        // Pas la photo de la galerie du partenaire (D22) : une œuvre du catalogue en situation (D24).
+        background: "artworks/ominous-ripples-obey-shepard-fairey/photo-2.jpg",
         // Chiffres calculés sur le catalogue importé : rien d'inventé (règle 4).
         blocks: [
           {
@@ -673,11 +678,11 @@ async function buildContent(
       type: "about",
       content: {
         title: "ART ÉCLAT, GALERIE D'ART CONTEMPORAIN EN LIGNE",
-        image: img("accueil/13-qui-sommes-nous/01-image.jpg"),
-        // Annexe 24.1 ; la phrase sur le partenaire est omise tant qu'il ne l'a pas autorisée (D23).
+        image: "artworks/j-aime-le-chaos-l-oiseau-noir/photo-2.jpg",
+        // Art Éclat est intermédiaire en dépôt-vente (D24) ; pas de phrase sur le partenaire (D23).
         paragraphs: [
-          "Art Éclat est née d'une conviction simple : l'art contemporain doit être accessible à tous, où que l'on vive. Nous sélectionnons des œuvres originales et des éditions limitées d'artistes reconnus comme de talents à découvrir : peinture, street art, pop art, photographie, dessin et sculpture.",
-          "Chaque œuvre est accompagnée de son certificat d'authenticité, soigneusement emballée et expédiée avec une assurance transport. Et parce qu'acheter une œuvre doit rester un plaisir serein, le paiement se fait par simple virement bancaire, sans jamais communiquer vos données de carte.",
+          "Art Éclat fait le lien entre des artistes contemporains et les amateurs d'art, où qu'ils vivent. Nous sélectionnons des œuvres originales et des éditions limitées que leurs artistes nous confient : peinture, street art, pop art, photographie, dessin et sculpture.",
+          "Nous nous occupons de tout : la vente, le paiement, l'emballage et l'expédition assurée. Chaque œuvre est accompagnée de son certificat d'authenticité, et le paiement se fait par simple virement bancaire, sans jamais communiquer vos données de carte.",
         ],
         cta_label: "EN SAVOIR PLUS",
         href: "/pages/qui-sommes-nous",
@@ -921,8 +926,6 @@ async function buildContent(
   ];
 
   report.toReplace.push(
-    "Accueil, « Arguments » : fond = photo de la galerie physique du partenaire (accueil/12-arguments-scroll/01-image.jpg).",
-    "Accueil, « Qui sommes-nous » : photo de la galerie physique du partenaire (accueil/13-qui-sommes-nous/01-image.jpg).",
     "Menu « Carte cadeau » : aucun visuel (celui du partenaire porte sa marque).",
     "Pied de page « Tableaux pour salon » (spec 7.6) remplacé par « Pop art » : aucune règle ne permet de savoir quelles œuvres conviennent à un salon.",
   );

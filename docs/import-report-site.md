@@ -56,7 +56,6 @@ Elles renvoient vers une collection vide ou n'ont pas de visuel. À réactiver d
 
 ## À remplacer ou valider par le propriétaire
 
-- Accueil, « Arguments » : fond = photo de la galerie physique du partenaire (accueil/12-arguments-scroll/01-image.jpg).
-- Accueil, « Qui sommes-nous » : photo de la galerie physique du partenaire (accueil/13-qui-sommes-nous/01-image.jpg).
+- Accueil, « Arguments » et « Qui sommes-nous » : les photos de la galerie du partenaire sont remplacées par des œuvres du catalogue en situation (OBEY « Ominous Ripples », L'Oiseau noir « J'aime le chaos »), modifiables dans l'admin (D24).
 - Menu « Carte cadeau » : aucun visuel (celui du partenaire porte sa marque).
 - Pied de page « Tableaux pour salon » (spec 7.6) remplacé par « Pop art » : aucune règle ne permet de savoir quelles œuvres conviennent à un salon.
