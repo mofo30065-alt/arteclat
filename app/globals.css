@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Jetons de design Art Éclat (spec section 5.1). Complétés en phase 1. */
+:root {
+  --bg: #efefef;
+  --bg-alt: #ffffff;
+  --bg-dark: #1c1c1c;
+  --text: #1c1c1c;
+  --text-muted: #5c5c5c;
+  --border: #cfcfcf;
+  --btn-bg: #1c1c1c;
+  --btn-text: #ffffff;
+  --btn-secondary-bg: #f8f3f2;
+  --success: #1f7a4d;
+  --warning: #b26a00;
+  --error: #b3261e;
+  --gold: #b8892e;
+  --gold-light: #d9b45a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-alt: var(--bg-alt);
+  --color-bg-dark: var(--bg-dark);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-gold: var(--gold);
+  --font-heading: var(--font-instrument-sans);
+  --font-sans: var(--font-nunito);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-nunito), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}

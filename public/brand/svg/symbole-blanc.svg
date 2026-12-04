@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Art Éclat"><g transform="translate(0 0) scale(1)">
+<path d="M10 44V10H44" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+<path d="M76 10H88" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+<path d="M10 76V110H44" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+<path d="M76 110H110V76" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+<path d="M98 6L112 2L108 16Z" fill="#D9B45A"/>
+<path d="M104 26L116 24L110 34Z" fill="#D9B45A"/>
+<path d="M94 22L100 20L98 27Z" fill="#D9B45A"/>
+</g></svg>
