@@ -50,3 +50,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# Supabase CLI (cache local)
+/supabase/.temp/
