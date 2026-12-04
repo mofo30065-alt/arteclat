@@ -43,3 +43,285 @@ body {
   font-size: 15px;
   line-height: 1.6;
 }
+
+/* ------------------------------------------------------------------------------------------
+   Animations (spec section 6). En mouvement réduit : plus de translation, de zoom ni de
+   cascade ; seuls des fondus de 150 ms subsistent.
+   ------------------------------------------------------------------------------------------ */
+:root {
+  --ease-reveal: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-drawer: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-page: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Blocage du défilement quand un tiroir est ouvert (6.10). */
+html:has(.drawer[open]) {
+  overflow: hidden;
+}
+
+/* 6.2 — Apparition au défilement (<Reveal>) */
+[data-reveal] {
+  transition:
+    opacity 600ms var(--ease-reveal),
+    translate 600ms var(--ease-reveal);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="hidden"] {
+  opacity: 0;
+  translate: 0 24px;
+}
+
+/* 6.1 — Transition de page : sortie 150 ms, puis entrée 250 ms (opacité + Y 8 px). */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(.page-exit) {
+  animation: 150ms var(--ease-page) both ae-fade-out;
+}
+::view-transition-new(.page-enter) {
+  animation: 250ms var(--ease-page) 150ms both ae-page-in;
+}
+/* L'en-tête ne bouge pas pendant la transition. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+@keyframes ae-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ae-page-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* 6.8 — Méga-menu : panneau en fondu depuis −8 px, liens en cascade (40 ms), visuels ensuite. */
+.mega-panel {
+  z-index: 10;
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 -8px;
+  transition:
+    opacity 200ms ease,
+    translate 200ms ease,
+    visibility 0s linear 200ms;
+}
+.mega-panel[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+.mega-item {
+  opacity: 0;
+  translate: 0 6px;
+  transition:
+    opacity 250ms ease,
+    translate 250ms ease;
+}
+.mega-panel[data-open="true"] .mega-item {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(var(--i, 0) * 40ms);
+}
+.mega-overlay {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    visibility 0s linear 200ms;
+}
+.mega-overlay[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+/* 6.9 — Bandeau d'annonce : fondu horizontal. */
+.announcement {
+  opacity: 0;
+  translate: var(--from, 24px) 0;
+  pointer-events: none;
+  transition:
+    opacity 400ms ease,
+    translate 400ms ease;
+}
+.announcement[data-active="true"] {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+/* 6.10 — Tiroirs : translation 100 % → 0 en 350 ms, voile noir 40 %. */
+.drawer {
+  position: fixed;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  background: var(--bg-alt);
+  color: var(--text);
+  translate: var(--from);
+  transition:
+    translate 350ms var(--ease-drawer),
+    display 350ms allow-discrete,
+    overlay 350ms allow-discrete;
+}
+.drawer[data-side="right"] {
+  --from: 100% 0;
+  inset: 0 0 0 auto;
+  width: min(440px, 100vw);
+  height: 100dvh;
+}
+.drawer[data-side="left"] {
+  --from: -100% 0;
+  inset: 0 auto 0 0;
+  width: min(420px, 100vw);
+  height: 100dvh;
+}
+.drawer.drawer-full[data-side="left"] {
+  width: 100vw;
+}
+.drawer[data-side="top"] {
+  --from: 0 -100%;
+  inset: 0 0 auto 0;
+  width: 100vw;
+  max-height: 85dvh;
+}
+.drawer[open] {
+  translate: 0 0;
+}
+@starting-style {
+  .drawer[open] {
+    translate: var(--from);
+  }
+}
+.drawer::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background-color 350ms ease,
+    display 350ms allow-discrete,
+    overlay 350ms allow-discrete;
+}
+.drawer[open]::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+@starting-style {
+  .drawer[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+.drawer-body {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.drawer[data-side="top"] .drawer-body {
+  height: auto;
+  max-height: 85dvh;
+}
+
+/* Menu mobile : glissement vers le sous-panneau. */
+.mobile-levels {
+  transition: translate 350ms var(--ease-drawer);
+}
+.mobile-levels[data-active="true"] {
+  translate: -50% 0;
+}
+
+/* 6.17 — Squelettes de chargement : reflet animé 1,2 s. */
+.skeleton {
+  background: linear-gradient(90deg, #e4e4e4 0%, #f2f2f2 40%, #e4e4e4 80%) 0 0 / 200% 100%;
+  animation: ae-shimmer 1.2s linear infinite;
+}
+@keyframes ae-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Bandeau cookies : apparition en fondu. */
+.cookie-banner {
+  animation: ae-page-in 300ms var(--ease-page) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    transition: opacity 150ms ease;
+    transition-delay: 0ms;
+  }
+  [data-reveal="hidden"] {
+    translate: none;
+  }
+  ::view-transition-old(.page-exit),
+  ::view-transition-new(.page-enter) {
+    animation-duration: 150ms;
+    animation-delay: 0ms;
+  }
+  ::view-transition-new(.page-enter) {
+    animation-name: ae-fade-in;
+  }
+  .mega-panel,
+  .mega-panel .mega-item,
+  .mega-panel[data-open="true"] .mega-item {
+    translate: none;
+    transition-delay: 0s;
+    transition-duration: 150ms;
+  }
+  .announcement {
+    translate: none;
+    transition-duration: 150ms;
+  }
+  .drawer {
+    --from: 0 0;
+    opacity: 0;
+    transition:
+      opacity 150ms ease,
+      display 150ms allow-discrete,
+      overlay 150ms allow-discrete;
+  }
+  .drawer[open] {
+    opacity: 1;
+  }
+  @starting-style {
+    .drawer[open] {
+      opacity: 0;
+    }
+  }
+  .mobile-levels {
+    transition: none;
+  }
+  .skeleton {
+    animation: none;
+  }
+  .cookie-banner {
+    animation: ae-fade-in 150ms ease both;
+  }
+}
+@keyframes ae-fade-in {
+  from {
+    opacity: 0;
+  }
+}

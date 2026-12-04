@@ -66,7 +66,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function StyleguidePage() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-12 md:px-8">
       <p className="text-[12px] uppercase tracking-[0.12em] text-text-muted">– Phase 1 –</p>
       <h1 className="font-heading text-3xl uppercase tracking-[0.06em]">
         Guide de style Art Éclat
@@ -151,6 +151,6 @@ export default function StyleguidePage() {
           ))}
         </div>
       </Section>
-    </main>
+    </div>
   );
 }

@@ -28,7 +28,7 @@ import {
   type Fiche,
   type ParsedArtwork,
 } from "@/lib/import/fiche";
-import { processImage, runPool, withRetry } from "./lib/images";
+import { processImage, retryingFetch, runPool, withRetry } from "./lib/images";
 
 const ROOT = path.resolve("ressources/catalogues");
 const REPORT = path.resolve("docs/import-report.md");
@@ -91,6 +91,7 @@ function db() {
   }
   return createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: retryingFetch },
   });
 }
 

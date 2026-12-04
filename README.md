@@ -29,7 +29,7 @@ Prérequis : Node.js 22 ou plus récent (24 recommandé), npm, git.
 | `npm run lint`                | ESLint                                                                                                                                                                                          |
 | `npm run typecheck`           | Génère les types des routes Next.js puis vérifie TypeScript                                                                                                                                     |
 | `npm test`                    | Tests unitaires (Vitest)                                                                                                                                                                        |
-| `npm run test:e2e`            | Tests de parcours (Playwright, ordinateur + mobile)                                                                                                                                             |
+| `npm run test:e2e`            | Tests de parcours (Playwright, ordinateur + mobile). Avec un `npm run dev` déjà lancé sur le port 3001 : `E2E_PORT=3001 npm run test:e2e`                                                       |
 | `npm run format`              | Formatage Prettier                                                                                                                                                                              |
 | `npm run test:db`             | Tests d'intégration contre Supabase (RLS, droits), lit `.env.local`                                                                                                                             |
 | `npm run admin:create`        | Crée ou promeut un compte administrateur (demande e-mail et mot de passe)                                                                                                                       |
@@ -49,5 +49,6 @@ Les deux imports se relancent sans créer de doublon : `import:catalogues` d'abo
 
 - [x] Phase 0 : initialisation du projet
 - [x] Phase 1 : fondations (design, Supabase, RLS, compte admin, paramètres bancaires, table des visites)
-- [x] Phase 2 : import des œuvres (549), des photos, des images du site, de l'accueil et des menus
-- [ ] Phases 3 à 11 : voir la section 21 du cahier des charges
+- [x] Phase 2 : import des œuvres (899 après l'ajout du 04/12), des photos, des images du site, de l'accueil et des menus
+- [x] Phase 3 : bandeau d'annonce, en-tête et méga-menus, menu mobile, recherche, pied de page, tiroirs, transitions, WhatsApp, cookies
+- [ ] Phases 4 à 11 : voir la section 21 du cahier des charges

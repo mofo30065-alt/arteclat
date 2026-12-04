@@ -26,6 +26,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={`${instrumentSans.variable} ${nunito.variable} h-full antialiased`}>
+      <head>
+        {/* Sans JavaScript, les éléments à apparition progressive restent visibles. */}
+        <noscript>
+          <style>{"[data-reveal]{opacity:1!important;translate:none!important}"}</style>
+        </noscript>
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

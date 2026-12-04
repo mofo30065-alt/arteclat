@@ -79,3 +79,21 @@ export async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<
   }
   throw lastError;
 }
+
+/**
+ * `fetch` qui réessaie (4 fois, attente croissante) quand la connexion coupe
+ * (« fetch failed ») : un import de 30 minutes ne doit pas s'arrêter sur une micro-coupure.
+ * Les réponses HTTP d'erreur ne sont pas réessayées : elles remontent telles quelles.
+ */
+export const retryingFetch: typeof fetch = async (input, init) => {
+  let lastError: unknown;
+  for (let i = 0; i < 5; i++) {
+    try {
+      return await fetch(input, init);
+    } catch (err) {
+      lastError = err;
+      await new Promise((r) => setTimeout(r, 1000 * 2 ** i));
+    }
+  }
+  throw lastError;
+};

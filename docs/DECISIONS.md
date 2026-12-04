@@ -113,3 +113,37 @@ Pour l'acheteur, rien ne change par rapport à la spec : un seul vendeur (Art É
 - **CGV (phase 10)** : Art Éclat y figure comme vendeur. L'article « Authenticité » précise que les œuvres sont confiées par les artistes en dépôt-vente.
 - **Stock des éditions** : il appartient à l'artiste. On garde 1 exemplaire tant que l'artiste n'a pas confirmé son stock (D15), et on corrige dans l'admin.
 - **Accueil** : le texte « Qui sommes-nous » décrit ce rôle d'intermédiaire. Les photos de la galerie du partenaire sont remplacées par des œuvres du catalogue en situation : OBEY, « Ominous Ripples », en fond des « Arguments » ; L'Oiseau noir, « J'aime le chaos », pour « Qui sommes-nous ». Les deux se changent dans l'admin.
+
+## 2026-12-04 — Ajout d'œuvres
+
+### D25. Deuxième vague d'œuvres
+Le propriétaire a ajouté deux ZIP « 151-180 » (150 œuvres). Le ZIP « 3 et 5 - Dessins + Photographies (051-150) » (200 œuvres) n'avait pas été placé dans `ressources/` à la phase 2 : il est importé aussi. Total : **899 œuvres**, 2 573 photos, 771 formats de tirage, 73 artistes. Stockage Supabase : 749 Mo sur 1 Go (offre gratuite). Une prochaine vague de taille comparable dépassera la limite : il faudra passer à l'offre Pro ou réduire les photos à 1 600 px. Les scripts d'import réessaient désormais les requêtes coupées par le réseau.
+
+## 2026-12-04 — Phase 3 (structure globale)
+
+### D26. Méga-menus : entrées en boutons
+Les 5 entrées de la navigation ouvrent leur panneau au survol (100 ms), au clic ou au clavier (motif « disclosure » : bouton avec `aria-expanded`). Un clic ne mène donc pas directement à la collection : chaque panneau a un lien « Tout voir » vers la page principale de l'entrée. Le panneau se ferme sur Échap (le focus revient au bouton), quand le focus quitte la navigation et 200 ms après la sortie de la souris.
+
+### D27. Bandeau d'annonce au-dessus de l'en-tête
+La spec (7.1) le place au-dessus de l'en-tête ; sur la capture de référence, il est en dessous. On suit la spec. Les messages viennent de `settings.announcements`.
+
+### D28. Pied de page
+Bande de réassurance sur fond gris et liens sur fond blanc, comme sur la capture `10-pied-de-page.jpg` (la spec indiquait l'inverse). Les liens désactivés (collections vides, D19) ne s'affichent pas. Tant qu'aucun numéro WhatsApp n'est renseigné, « Conseils d'experts » renvoie vers `/contact` au lieu de WhatsApp, et le bouton WhatsApp flottant ne s'affiche pas. On n'invente pas de numéro.
+
+### D29. Newsletter
+L'inscription enregistre la preuve du consentement dans `newsletter_subscribers` : date, IP vérifiée et source « pied-de-page ». La case n'est pas pré-cochée. L'écriture passe par une action serveur. Contre les robots, un champ piège invisible est utilisé en attendant Turnstile. L'e-mail de confirmation (double opt-in) arrivera avec les e-mails transactionnels (Resend) ; d'ici là, `confirmed_at` reste vide et aucune lettre ne doit être envoyée aux adresses non confirmées.
+
+### D30. Bandeau cookies
+Il ne s'affiche d'office que si un outil de mesure ou de publicité est configuré (`settings.tracking`). Sans traceur, il n'y a rien à consentir, et l'afficher ajouterait une gêne inutile. Le lien « Gérer mes cookies » du pied de page l'ouvre toujours ; sans traceur, il explique que seuls des cookies nécessaires sont utilisés. Le choix est gardé 6 mois dans le navigateur, puis redemandé (recommandation CNIL). « Tout refuser » et « Tout accepter » ont le même style. Google Consent Mode v2 sera branché sur ce choix avec GA4 et Ads (phase 10).
+
+### D31. Tiroirs et transitions de page
+- **Tiroirs** : ils reposent sur l'élément natif `<dialog>` en mode modal. Le navigateur piège le focus, ferme sur Échap, rend le reste de la page inerte et rend le focus au bouton d'origine. Les animations sont en CSS (`@starting-style`) ; un navigateur ancien ouvre le tiroir sans animation.
+- **Transitions de page** : elles utilisent le `<ViewTransition>` de React dans `app/(site)/template.tsx`. Sur un navigateur sans View Transitions, ainsi qu'avec les boutons Précédent et Suivant du navigateur, la page change sans animation (comportement de React).
+- **Mouvement réduit** : il ne reste que des fondus de 150 ms.
+
+### D32. Pages publiques et pages à part
+- **Groupe de routes** : les pages publiques sont dans `app/(site)/`, qui ajoute l'en-tête, le pied de page, le bouton WhatsApp et le bandeau cookies. `/connexion` et `/admin` restent sans en-tête public.
+- **Liens vers les pages à venir** : les icônes compte, favoris et panier, et les liens des menus, mènent à des pages construites dans les phases suivantes (collections en phase 4, panier en phase 7). D'ici là, le tiroir panier affiche son état vide.
+
+### D33. Recherche
+La fonction SQL `search_catalog` lit les données publiques (RLS) en plein texte français, sans tenir compte des accents. Chaque mot tapé est cherché comme début de mot (« obe » trouve OBEY), avec en plus une recherche approchante sur le titre. Les œuvres vendues passent en dernier. Le tiroir de recherche montre 6 œuvres et 4 artistes ; la page `/recherche?q=…` en montre 48 et n'est pas indexée.

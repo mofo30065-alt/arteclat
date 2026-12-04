@@ -198,6 +198,10 @@ insert into r(test, ok, detail) select 'anonyme : ne lit pas page_views', count(
 insert into r(test, ok) select 'anonyme : public_settings sans « private »', not (public.public_settings() ? 'private');
 insert into r(test, ok) select 'anonyme : public_settings contient l''IBAN', public.public_settings() -> 'bank' ? 'iban';
 insert into r(test, ok, detail) select 'anonyme : lit les formats de tirage', count(*) > 0, count(*)::text from public.artwork_variants;
+insert into r(test, ok, detail) select 'anonyme : la recherche « obe » trouve OBEY', jsonb_array_length(x->'artworks') > 0 and x->'artists' @> '[{"slug":"obey-shepard-fairey"}]', jsonb_array_length(x->'artworks')::text from (select public.search_catalog('obe') x) s;
+insert into r(test, ok, detail) select 'anonyme : recherche sans danger avec des caractères spéciaux', x = '{"artworks":[],"artists":[]}'::jsonb, x::text from (select public.search_catalog('&|!:*() '';--') x) s;
+insert into r(test, ok, detail) select 'anonyme : la recherche ne renvoie que des œuvres publiques', bool_and(e->>'status' in ('available', 'reserved', 'sold')), count(*)::text from jsonb_array_elements(public.search_catalog('ca', 60)->'artworks') e;
+insert into r(test, ok, detail) select 'anonyme : la recherche plafonne à 60 résultats', jsonb_array_length(public.search_catalog('art', 500)->'artworks') <= 60, jsonb_array_length(public.search_catalog('art', 500)->'artworks')::text;
 
 -- Client connecté (non admin)
 set local role authenticated;

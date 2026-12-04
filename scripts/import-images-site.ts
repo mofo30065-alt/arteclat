@@ -16,7 +16,7 @@ import path from "node:path";
 import type { Database, Json } from "@/lib/database.types";
 import { CATALOGUE_DIRS, PRICE_COLLECTIONS } from "@/lib/import/collections";
 import { slugify } from "@/lib/import/fiche";
-import { processImage, runPool, withRetry } from "./lib/images";
+import { processImage, retryingFetch, runPool, withRetry } from "./lib/images";
 
 const ROOT = path.resolve("ressources/images-site");
 const REPORT = path.resolve("docs/import-report-site.md");
@@ -88,6 +88,7 @@ function db() {
   }
   return createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: retryingFetch },
   });
 }
 type Db = ReturnType<typeof db>;

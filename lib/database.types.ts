@@ -1610,6 +1610,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      search_catalog: {
+        Args: { max_artworks?: number; q: string };
+        Returns: Json;
+      };
       update_bank_details: {
         Args: {
           p_account_holder: string;
