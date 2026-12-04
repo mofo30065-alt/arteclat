@@ -1599,6 +1599,10 @@ export type Database = {
       };
       process_reservations: { Args: { p_now?: string }; Returns: Json };
       public_settings: { Args: Record<PropertyKey, never>; Returns: Json };
+      rate_limit_hit: {
+        Args: { p_key: string; p_max: number; p_window_seconds: number };
+        Returns: boolean;
+      };
       request_withdrawal: {
         Args: {
           p_email: string;

@@ -62,6 +62,7 @@ export function CookieBanner({ trackersConfigured }: CookieBannerProps) {
 
   return (
     <div
+      data-print-hide
       ref={panelRef}
       role="dialog"
       aria-modal="false"

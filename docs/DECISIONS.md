@@ -249,3 +249,31 @@ Deux des quatre diapositives prévues étaient désactivées : la galerie du par
 
 ### D52. Carrousel d'accueil toutes les 2,5 s (décision du propriétaire)
 La lecture automatique du carrousel passe de 4 s (spec 6.3) à 2,5 s. La transition en fondu-zoom dure toujours 1 s. Les pauses (survol, focus clavier, onglet caché, bouton pause) et l'absence de lecture automatique en mouvement réduit sont inchangées.
+
+## 2026-12-04 — Phase 7 : panier, commande, instructions de virement
+
+### D53. E-mails et PDF en développement
+- Sans clé Resend (développement, tests), les e-mails ne partent pas : ils sont écrits dans `.emails/` (HTML, texte, pièces jointes), dossier ignoré par git. En production, l'absence de clé est une erreur.
+- Les e-mails passent par la file `email_outbox`, remplie par les fonctions SQL. L'envoi est lancé juste après la commande, sans retarder l'affichage des instructions. Chaque e-mail est réservé avant l'envoi, pour ne jamais partir deux fois. En cas d'échec : nouvel essai après 5, 10, 20… minutes, 5 fois au plus, via `/api/cron/emails` (protégée par `CRON_SECRET`). La planification de cette route est mise en place en phase 8, avec `/api/cron/reservations`.
+- La proforma utilise la police Helvetica des lecteurs PDF, qui n'a pas l'espace fine insécable : elle y est remplacée par une espace insécable. La proforma est générée à la première demande, puis conservée dans le stockage privé `documents`.
+
+### D54. Accès aux instructions de virement
+- Le lien de la page de confirmation porte le numéro de commande et un jeton aléatoire de 48 caractères, propre à chaque commande (le même lien figure dans l'e-mail 1). Sans jeton valide, le serveur répond 404 avant tout rendu, pour la page comme pour la proforma.
+- Le panier (et sa note) est vidé dès que la commande est enregistrée, avant l'affichage des instructions.
+- Les boutons « Suivre ma commande » et « Créez votre espace » (12.6, points 8 et 11) apparaîtront en phase 8, avec `/compte` et `/commande/suivi`. D'ici là, la page de confirmation sert de suivi : sa frise montre l'étape en cours. L'encadré anti-fraude renvoie au téléphone, pas encore à l'espace client.
+
+### D55. Adresses et formulaire de commande
+- Suggestions d'adresses en France : service d'adresses de l'État (Base adresse nationale, servie par la Géoplateforme de l'IGN, vers laquelle `api-adresse.data.gouv.fr` redirige). Gratuit, sans clé. Les suggestions sont une aide : l'adresse peut toujours être saisie librement, et à l'étranger le champ est libre.
+- Tous les pays sont proposés, la France en premier. Hors Union européenne, le message sur les droits et taxes d'importation s'affiche sous le pays.
+- Suggestion d'e-mail : seulement pour les domaines courants mal tapés (« gmial.com » → « gmail.com »). Elle propose, sans jamais corriger d'office.
+- Le code de carte cadeau est vérifié dès sa saisie, pour afficher le total exact avant le bouton. La commande le revérifie et le débite dans la même transaction.
+- La note du panier (« Ajouter une note ») est reprise au checkout et enregistrée avec la commande.
+- Une œuvre réservée entre-temps par un autre acheteur : la commande n'est pas créée, l'œuvre est retirée du panier et le message la nomme, avec un lien vers les autres œuvres de l'artiste.
+
+### D56. Protections du formulaire de commande
+- Limitation de débit par IP : 8 commandes par tranche de 10 minutes, 10 essais de carte cadeau par tranche de 10 minutes. L'IP n'est jamais stockée en clair (empreinte salée). Si la base de limitation est indisponible, la commande reste possible : `create_order` fait ses propres contrôles.
+- Cloudflare Turnstile est actif dès que ses deux clés sont renseignées. Sans clé (développement), la vérification est ignorée.
+- Application de D11 : tant que les coordonnées bancaires sont celles de démonstration, le site en production refuse les commandes (« Les commandes en ligne ne sont pas encore ouvertes. Contactez-nous pour réserver cette œuvre. »). Les déploiements de prévisualisation Vercel restent utilisables pour les essais, avec le bandeau « DÉMO » sur les instructions, l'e-mail et la proforma.
+
+### D57. Impression des instructions
+« Imprimer » n'imprime que le contenu de la page : en-tête, pied de page, bandeau cookies et bouton WhatsApp sont masqués à l'impression.

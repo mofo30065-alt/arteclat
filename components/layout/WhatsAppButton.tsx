@@ -14,6 +14,7 @@ export function WhatsAppButton({ href }: { href: string | null }) {
 
   return (
     <a
+      data-print-hide
       href={href}
       target="_blank"
       rel="noopener noreferrer"

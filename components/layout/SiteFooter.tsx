@@ -76,7 +76,7 @@ export async function SiteFooter() {
   ].filter((s): s is typeof s & { href: string } => !!s.href);
 
   return (
-    <footer className="mt-auto">
+    <footer className="site-footer mt-auto">
       <section aria-label="Nos engagements" className="bg-bg py-14">
         <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 sm:px-8 lg:grid-cols-4">
           {reassurance.map((item, i) => (

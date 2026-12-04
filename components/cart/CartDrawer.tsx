@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { CartLineItem } from "@/components/cart/CartLineItem";
+import { CartNote } from "@/components/cart/CartNote";
 import { Drawer } from "@/components/ui/Drawer";
-import { getCartLines, type CartLine } from "@/lib/cart/actions";
-import { removeFromCart, setCartQty, useCart } from "@/lib/cart/store";
+import { useCartLines } from "@/lib/cart/useCartLines";
 import { formatPrice } from "@/lib/money";
 
 export type CartSettings = {
@@ -15,17 +15,21 @@ export type CartSettings = {
   cardSoon: boolean;
 };
 
-const UNAVAILABLE: Record<NonNullable<CartLine["unavailable"]>, string> = {
-  reserved:
-    "Cette œuvre vient d'être réservée par un autre collectionneur. Elle a été retirée de votre panier.",
-  sold: "Cette œuvre vient d'être vendue. Elle a été retirée de votre panier.",
-  removed: "Cette œuvre n'est plus proposée à la vente. Elle a été retirée de votre panier.",
-};
+/** Moyens de paiement, indiqués avant la commande (spec 14.1, D34). */
+export function PaymentMethodsNote({ settings }: { settings: CartSettings }) {
+  return (
+    <p className="text-[13px] leading-snug text-text-muted">
+      Paiement sécurisé par virement bancaire
+      {settings.cardSoon ? " (carte bancaire bientôt disponible)" : ""} — votre œuvre est réservée à
+      votre nom pendant {settings.reservationDays} jours après la commande.
+    </p>
+  );
+}
 
 /**
- * Tiroir panier (spec 6.10, 12.3). Les lignes sont relues côté serveur à chaque ouverture et à
- * chaque changement : prix à jour, œuvre devenue réservée ou vendue annoncée puis retirée.
- * Le checkout (bouton « Passer la commande ») arrive en phase 7.
+ * Tiroir panier (spec 6.10, 12.3, capture 17). Les lignes sont relues côté serveur à chaque
+ * ouverture et à chaque changement : prix à jour, œuvre devenue réservée ou vendue annoncée
+ * puis retirée.
  */
 export function CartDrawer({
   open,
@@ -36,53 +40,15 @@ export function CartDrawer({
   onClose: () => void;
   settings: CartSettings;
 }) {
-  const items = useCart();
-  const key = JSON.stringify(items);
-  const [result, setResult] = useState<{ key: string; lines: CartLine[] } | null>(null);
-  const [notices, setNotices] = useState<string[]>([]);
-  const request = useRef(0);
-
-  useEffect(() => {
-    if (!open) return;
-    const id = ++request.current;
-    getCartLines(JSON.parse(key)).then(
-      (lines) => {
-        if (id !== request.current) return;
-        const gone = lines.filter((l) => l.unavailable);
-        if (gone.length) {
-          setNotices((n) => [
-            ...n,
-            ...gone.map((l) => `${l.title} : ${UNAVAILABLE[l.unavailable!]}`),
-          ]);
-          gone.forEach((l) => removeFromCart(l));
-        }
-        // Quantité ramenée au stock disponible.
-        lines
-          .filter((l) => !l.unavailable)
-          .forEach((l) => {
-            const stored = (
-              JSON.parse(key) as { slug: string; variantId: string | null; qty: number }[]
-            ).find((i) => i.slug === l.slug && i.variantId === l.variantId);
-            if (stored && stored.qty !== l.qty) setCartQty(l, l.qty);
-          });
-        setResult({ key, lines: lines.filter((l) => !l.unavailable) });
-      },
-      () => id === request.current && setResult({ key, lines: [] }),
-    );
-  }, [open, key]);
+  const { items, lines, loading, notices, clearNotices, subtotal } = useCartLines(open);
 
   // Les messages de retrait sont lus une fois, puis effacés à la fermeture.
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
     setWasOpen(open);
-    if (!open) setNotices([]);
+    if (!open) clearNotices();
   }
 
-  const lines = (result?.lines ?? []).filter((l) =>
-    items.some((i) => i.slug === l.slug && i.variantId === l.variantId),
-  );
-  const loading = items.length > 0 && result?.key !== key && lines.length === 0;
-  const subtotal = lines.reduce((s, l) => s + l.unitCents * l.qty, 0);
   const total = subtotal + (lines.length ? settings.shippingCents : 0);
 
   return (
@@ -116,7 +82,7 @@ export function CartDrawer({
               onClick={onClose}
               className="inline-flex h-12 items-center rounded-[6px] bg-btn-bg px-8 text-[13px] font-semibold uppercase tracking-[0.1em] text-btn-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
             >
-              Découvrir les œuvres
+              Découvrir les nouveautés
             </Link>
           </div>
         ) : (
@@ -132,60 +98,11 @@ export function CartDrawer({
                 </li>
               )}
               {lines.map((l) => (
-                <li
-                  key={`${l.slug}:${l.variantId}`}
-                  className="flex gap-4 border-b border-border py-5"
-                >
-                  <div className="relative grid size-20 shrink-0 place-items-center bg-bg">
-                    {l.image && (
-                      <Image
-                        src={l.image.src}
-                        alt=""
-                        width={l.image.width}
-                        height={l.image.height}
-                        sizes="80px"
-                        className="max-h-20 w-auto object-contain"
-                      />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1 text-[14px]">
-                    <p className="font-bold uppercase tracking-[0.04em]">{l.artist}</p>
-                    <p>
-                      <Link href={l.href} onClick={onClose} className="hover:underline">
-                        {l.title}
-                      </Link>
-                    </p>
-                    {l.variantLabel && <p className="text-text-muted">{l.variantLabel}</p>}
-                    <p className="mt-1">{formatPrice(l.unitCents)}</p>
-                    <div className="mt-2 flex items-center gap-4">
-                      {l.max > 1 && (
-                        <label className="flex items-center gap-2 text-[13px]">
-                          <span>Quantité</span>
-                          <select
-                            value={l.qty}
-                            onChange={(e) => setCartQty(l, Number(e.target.value))}
-                            className="h-9 rounded-[6px] border border-border bg-bg-alt px-2"
-                          >
-                            {Array.from({ length: l.max }, (_, i) => i + 1).map((n) => (
-                              <option key={n} value={n}>
-                                {n}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => removeFromCart(l)}
-                        className="text-[13px] underline underline-offset-4 hover:text-text-muted"
-                        aria-label={`Supprimer « ${l.title} » du panier`}
-                      >
-                        Supprimer
-                      </button>
-                    </div>
-                  </div>
-                </li>
+                <CartLineItem key={`${l.slug}:${l.variantId}`} line={l} onNavigate={onClose} />
               ))}
+              <li className="py-4">
+                <CartNote />
+              </li>
             </ul>
 
             <div className="space-y-3 border-t border-border bg-bg-alt px-6 py-5 text-[14px]">
@@ -197,12 +114,7 @@ export function CartDrawer({
                 <span>Livraison assurée</span>
                 <span>{formatPrice(settings.shippingCents)}</span>
               </p>
-              {/* Moyens de paiement indiqués avant la commande (spec 14.1, D34). */}
-              <p className="text-[13px] leading-snug text-text-muted">
-                Paiement sécurisé par virement bancaire
-                {settings.cardSoon ? " (carte bancaire bientôt disponible)" : ""} — votre œuvre est
-                réservée à votre nom pendant {settings.reservationDays} jours après la commande.
-              </p>
+              <PaymentMethodsNote settings={settings} />
               <Link
                 href="/commande"
                 onClick={onClose}
@@ -210,6 +122,15 @@ export function CartDrawer({
               >
                 Passer la commande · {formatPrice(total)}
               </Link>
+              <p className="text-center">
+                <Link
+                  href="/panier"
+                  onClick={onClose}
+                  className="text-[13px] underline underline-offset-4 hover:text-text-muted"
+                >
+                  Voir le panier
+                </Link>
+              </p>
             </div>
           </>
         )}

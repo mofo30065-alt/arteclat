@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { orderTokenValid } from "@/lib/order/token";
 
 /**
  * Rafraîchit la session Supabase à chaque requête de page (spec 4.1, Auth).
@@ -7,6 +8,21 @@ import { NextResponse, type NextRequest } from "next/server";
  * jamais seulement ici.
  */
 export async function proxy(request: NextRequest) {
+  // Instructions de virement : lien sans jeton valide → vraie réponse 404, avant tout rendu
+  // (la page, rendue en flux, ne pourrait plus changer le code HTTP).
+  const confirmation = /^\/commande\/confirmation\/([^/]+)(?:\/proforma)?\/?$/.exec(
+    request.nextUrl.pathname,
+  );
+  if (
+    confirmation &&
+    !(await orderTokenValid(
+      decodeURIComponent(confirmation[1]!),
+      request.nextUrl.searchParams.get("t"),
+    ))
+  ) {
+    return NextResponse.rewrite(new URL("/commande/introuvable", request.url), { status: 404 });
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

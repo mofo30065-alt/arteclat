@@ -115,3 +115,49 @@ export function onOpenCart(handler: () => void) {
   window.addEventListener(OPEN_EVENT, handler);
   return () => window.removeEventListener(OPEN_EVENT, handler);
 }
+
+/** Vide le panier (après la commande, sur la page de confirmation). */
+export function clearCart() {
+  write([]);
+  setCartNote("");
+}
+
+// ---------------------------------------------------------------------------
+// Note de commande (« Ajouter une note », spec 12.3), transmise au checkout.
+// ---------------------------------------------------------------------------
+
+const NOTE_KEY = "ae:panier-note";
+const noteListeners = new Set<() => void>();
+let noteMemory: string | null = null;
+
+function readNote(): string {
+  if (noteMemory !== null) return noteMemory;
+  try {
+    return window.localStorage.getItem(NOTE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function setCartNote(note: string) {
+  const value = note.slice(0, 1000);
+  try {
+    if (value) window.localStorage.setItem(NOTE_KEY, value);
+    else window.localStorage.removeItem(NOTE_KEY);
+    noteMemory = null;
+  } catch {
+    noteMemory = value;
+  }
+  noteListeners.forEach((l) => l());
+}
+
+export function useCartNote(): string {
+  return useSyncExternalStore(
+    (l) => {
+      noteListeners.add(l);
+      return () => noteListeners.delete(l);
+    },
+    readNote,
+    () => "",
+  );
+}

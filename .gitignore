@@ -53,3 +53,6 @@ next-env.d.ts
 
 # Supabase CLI (cache local)
 /supabase/.temp/
+
+# E-mails écrits sur disque en développement (lib/email/transport.ts)
+/.emails/

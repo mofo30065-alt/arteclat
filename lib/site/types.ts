@@ -31,6 +31,19 @@ export type PublicSettings = {
     transparent_header: boolean;
     /** Option « Carte bancaire ou prépayée — bientôt disponible » au checkout (D34). */
     show_card_unavailable?: boolean;
+    /** Mention TVA des documents (régime validé par l'expert-comptable, 14.4). */
+    vat_mention?: string | null;
+    vat_regime?: string | null;
+    /** Version des CGV acceptées à la commande. */
+    terms_version: string;
+  };
+  /** Coordonnées de virement, affichées après la commande (12.6). */
+  bank: {
+    account_holder: string;
+    iban: string;
+    bic: string;
+    bank_name: string;
+    is_demo?: boolean;
   };
   contact: {
     whatsapp_number: string | null;
@@ -41,6 +54,12 @@ export type PublicSettings = {
     email: string;
     phone: string;
     response_hours: string;
+    address?: string;
+    siret?: string;
+    rcs?: string;
+    vat_number?: string;
+    legal_form?: string;
+    capital?: string;
   };
   social: { instagram: string | null; facebook: string | null };
   tracking: { ga4_measurement_id: string | null; google_ads_id: string | null };

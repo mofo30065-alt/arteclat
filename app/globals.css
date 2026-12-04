@@ -709,3 +709,14 @@ html:has(.drawer[open]) {
     opacity: 0;
   }
 }
+
+/* Impression des instructions de virement (spec 12.6) : seulement le contenu de la page. */
+@media print {
+  .site-header,
+  body > header,
+  body > footer,
+  .site-footer,
+  [data-print-hide] {
+    display: none !important;
+  }
+}
