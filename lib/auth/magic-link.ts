@@ -38,7 +38,9 @@ export async function sendMagicLink(email: string, next?: string): Promise<boole
   }
   const url = `${publicEnv.siteUrl}/auth/confirmer?${new URLSearchParams({
     token_hash: data.properties.hashed_token,
-    type: "magiclink",
+    // « email » : accepte le jeton d'inscription (première connexion d'une adresse) comme celui
+    // de connexion (compte existant). « magiclink » échouait pour une adresse nouvelle (D88).
+    type: "email",
     next: safeNext(next),
   })}`;
   const s = await getPublicSettings();

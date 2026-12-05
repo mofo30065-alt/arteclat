@@ -10,7 +10,9 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
   const tokenHash = url.searchParams.get("token_hash");
-  const type = url.searchParams.get("type") as EmailOtpType | null;
+  const raw = url.searchParams.get("type") as EmailOtpType | null;
+  // Anciens liens (`magiclink`, `signup`) : vérifiés en « email », qui couvre les deux jetons (D88).
+  const type: EmailOtpType | null = raw === "magiclink" || raw === "signup" ? "email" : raw;
   const next = safeNext(url.searchParams.get("next"));
 
   if (tokenHash && type) {
