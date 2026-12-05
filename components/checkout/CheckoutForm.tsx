@@ -535,7 +535,7 @@ export function CheckoutForm({
             />
             <span className="flex-1 text-[15px]">
               <span className="flex items-center gap-2 font-semibold">
-                <IconBank size={20} /> Virement bancaire (SEPA)
+                <IconBank size={20} /> Virement bancaire (instantané)
               </span>
               <span className="mt-2 block text-[14px] leading-relaxed text-text-muted">
                 Après validation, vous recevez nos coordonnées bancaires et une référence unique.
