@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { saveArtworkPhotos, type PhotoInput } from "@/app/admin/oeuvres/actions";
+import { saveArtworkPhotos, type PhotoInput } from "@/app/bif/(gestion)/oeuvres/actions";
 import { uploadImage } from "@/lib/admin/upload";
 import { artworkImageUrl } from "@/lib/storage";
 import { primaryButton } from "./AdminForm";

@@ -1,4 +1,4 @@
-import { saveArtist } from "@/app/admin/artistes/actions";
+import { saveArtist } from "@/app/bif/(gestion)/artistes/actions";
 import { AdminForm } from "@/components/admin/AdminForm";
 import { Checkbox, Section, TextInput } from "@/components/admin/fields";
 import { ImageInput } from "@/components/admin/ImageInput";

@@ -90,7 +90,7 @@ async function main() {
     .upsert({ id: userId, role: "admin" }, { onConflict: "id" });
   if (error) throw error;
 
-  console.log(`\n${email} est administrateur. Connexion : /connexion puis /admin.`);
+  console.log(`\n${email} est administrateur. Connexion : /bif (page de connexion : /bif/connexion).`);
 }
 
 main().catch((err: unknown) => {

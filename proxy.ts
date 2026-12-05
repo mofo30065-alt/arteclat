@@ -4,7 +4,7 @@ import { orderTokenValid } from "@/lib/order/token";
 
 /**
  * Rafraîchit la session Supabase à chaque requête de page (spec 4.1, Auth).
- * La vérification des droits admin se fait dans app/admin/layout.tsx et par la RLS,
+ * La vérification des droits admin se fait dans app/bif/(gestion)/layout.tsx et par la RLS,
  * jamais seulement ici.
  */
 export async function proxy(request: NextRequest) {

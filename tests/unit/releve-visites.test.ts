@@ -158,6 +158,7 @@ describe("mesure d'audience", () => {
   it("ne compte ni l'administration, ni l'espace client, ni les commandes", () => {
     for (const url of [
       "/admin",
+      "/bif/commandes",
       "/compte/commandes",
       "/commande/confirmation/AE-26-00014?t=secret",
       "/api/vue",

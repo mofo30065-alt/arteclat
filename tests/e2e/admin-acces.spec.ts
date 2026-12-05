@@ -1,27 +1,29 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("accès à l'administration", () => {
-  test("un visiteur non connecté reçoit un vrai 404 sur /admin", async ({ page }) => {
+  test("l'ancienne adresse /admin n'existe plus (404)", async ({ page }) => {
     const response = await page.goto("/admin");
     expect(response?.status()).toBe(404);
     await expect(page.getByText("Tableau de bord")).toHaveCount(0);
   });
 
   for (const path of [
-    "/admin/parametres",
-    "/admin/parametres/banque",
-    "/admin/oeuvres",
-    "/admin/commandes/releve",
-    "/admin/journal",
+    "/bif",
+    "/bif/parametres",
+    "/bif/parametres/banque",
+    "/bif/oeuvres",
+    "/bif/commandes/releve",
+    "/bif/journal",
   ]) {
-    test(`404 sur ${path} sans session admin`, async ({ request }) => {
-      const response = await request.get(path);
-      expect(response.status()).toBe(404);
+    test(`${path} sans session admin → page de connexion, rien de l'admin`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/bif\/connexion$/);
+      await expect(page.getByText("Tableau de bord")).toHaveCount(0);
     });
   }
 
   test("les exports CSV ne fuient pas sans session admin", async ({ request }) => {
-    for (const path of ["/admin/clients/export", "/admin/newsletter/export"]) {
+    for (const path of ["/bif/clients/export", "/bif/newsletter/export"]) {
       const response = await request.get(path);
       expect(response.status()).toBe(404);
       expect(await response.text()).not.toContain("@");
@@ -31,7 +33,7 @@ test.describe("accès à l'administration", () => {
   test("la connexion refuse un mauvais mot de passe sans dire si le compte existe", async ({
     page,
   }) => {
-    await page.goto("/connexion");
+    await page.goto("/bif/connexion");
     await page.getByLabel("Adresse e-mail").fill("inconnu@example.com");
     await page.getByLabel("Mot de passe").fill("mauvais-mot-de-passe");
     await page.getByRole("button", { name: "Se connecter" }).click();

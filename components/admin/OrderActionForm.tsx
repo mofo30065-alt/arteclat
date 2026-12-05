@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, type ReactNode } from "react";
-import { orderAction, type AdminActionState } from "@/app/admin/commandes/actions";
+import { orderAction, type AdminActionState } from "@/app/bif/(gestion)/commandes/actions";
 
 const button =
   "inline-flex h-10 items-center justify-center rounded-[6px] px-4 text-[13px] font-semibold uppercase tracking-[0.06em] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text";

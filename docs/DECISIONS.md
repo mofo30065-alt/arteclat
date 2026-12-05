@@ -410,3 +410,9 @@ La ligne basse affiche la raison sociale et le SIRET (13.1), et le lien « Véri
 
 ### D87. Pas de Cloudflare Turnstile (décision du propriétaire)
 Le propriétaire ne veut pas de protection anti-robot externe. Les clés `NEXT_PUBLIC_TURNSTILE_SITE_KEY` et `TURNSTILE_SECRET_KEY` restent vides : `verifyTurnstile` laisse alors passer. Restent actifs : la limitation de débit par adresse IP (commande, espace client, contact) et les champs pièges invisibles (contact, newsletter, alertes œuvre). Turnstile peut être réactivé plus tard en renseignant les deux clés, sans changement de code.
+
+### D88. Lien de connexion en type « email »
+Le lien de connexion de l'espace client était vérifié en type `magiclink`, qui échoue pour une adresse jamais vue (Supabase émet alors un jeton d'inscription). Il est désormais émis et vérifié en type `email`, qui accepte les deux ; les anciens liens `magiclink` / `signup` sont convertis à la vérification.
+
+### D89. Administration à l'adresse /bif (décision du propriétaire)
+L'administration passe de `/admin` à `/bif`, et sa connexion de `/connexion` à `/bif/connexion` ; `/admin` et `/connexion` répondent 404. Sans session admin, toute page `/bif/…` renvoie vers `/bif/connexion` sans rien afficher de l'administration ; les exports CSV restent en 404. Pour ne pas divulguer l'adresse : elle n'apparaît ni dans robots.txt ni dans le plan du site (pages en `noindex` par leurs métadonnées), ni dans le code chargé par les pages publiques (le bouton WhatsApp n'a plus de test sur ce chemin), et le lien « Connexion par mot de passe » de l'espace client est retiré (il menait à la connexion admin, inutile aux clients). C'est une couche de discrétion : la protection reste le contrôle du rôle admin côté serveur et la RLS.

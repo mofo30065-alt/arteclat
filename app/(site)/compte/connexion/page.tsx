@@ -26,11 +26,7 @@ export default function AccountSignInPage(props: PageProps<"/compte/connexion">)
         <Form {...props} />
       </Suspense>
       <p className="mt-10 text-[14px] text-text-muted">
-        Vous préférez un mot de passe ?{" "}
-        <Link href="/connexion" className="text-text underline underline-offset-4">
-          Connexion par mot de passe
-        </Link>
-        . Commande passée sans compte ?{" "}
+        Commande passée sans compte ?{" "}
         <Link href="/commande/suivi" className="text-text underline underline-offset-4">
           Suivre ma commande
         </Link>

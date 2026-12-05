@@ -1,4 +1,4 @@
-import { saveArtwork } from "@/app/admin/oeuvres/actions";
+import { saveArtwork } from "@/app/bif/(gestion)/oeuvres/actions";
 import { AdminForm } from "@/components/admin/AdminForm";
 import { Section, SelectInput, TextArea, TextInput } from "@/components/admin/fields";
 import {

@@ -5,7 +5,7 @@ import {
   analyzeStatement,
   confirmStatementLine,
   type StatementState,
-} from "@/app/admin/commandes/releve/actions";
+} from "@/app/bif/(gestion)/commandes/releve/actions";
 import type { ActionState } from "@/lib/admin/form";
 import { outlineButton, primaryButton } from "./AdminForm";
 

@@ -1,4 +1,4 @@
-import { saveCollection } from "@/app/admin/collections/actions";
+import { saveCollection } from "@/app/bif/(gestion)/collections/actions";
 import { AdminForm } from "@/components/admin/AdminForm";
 import { Checkbox, Section, SelectInput, TextArea, TextInput } from "@/components/admin/fields";
 import { ImageInput } from "@/components/admin/ImageInput";

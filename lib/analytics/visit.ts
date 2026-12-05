@@ -26,7 +26,7 @@ export function deviceOf(ua: string): Visit["device"] {
 }
 
 /** Pages exclues : administration, espace client, commandes (numéros, jetons), routes techniques. */
-const PRIVATE = /^\/(admin|api|compte|commande|connexion|_next|styleguide)(\/|$)/;
+const PRIVATE = /^\/(admin|bif|api|compte|commande|connexion|_next|styleguide)(\/|$)/;
 
 const clip = (v: string | null, n = 100) => (v ? v.trim().slice(0, n) || null : null);
 

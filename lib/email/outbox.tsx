@@ -115,7 +115,7 @@ async function orderOf(row: Row, withdrawalLink = false) {
   };
 }
 
-const adminOrderUrl = (id: string) => `${publicEnv.siteUrl}/admin/commandes/${id}`;
+const adminOrderUrl = (id: string) => `${publicEnv.siteUrl}/bif/commandes/${id}`;
 const data = (row: Row) =>
   (row.data && typeof row.data === "object" ? row.data : {}) as Record<string, unknown>;
 

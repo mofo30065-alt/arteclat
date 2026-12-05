@@ -10,7 +10,7 @@ import { IconWhatsApp } from "@/components/ui/icons";
 export function WhatsAppButton({ href }: { href: string | null }) {
   const pathname = usePathname();
   if (!href) return null;
-  if (pathname === "/commande" || pathname.startsWith("/admin")) return null;
+  if (pathname === "/commande") return null;
 
   return (
     <a

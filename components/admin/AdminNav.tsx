@@ -4,17 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
-  { href: "/admin", label: "Tableau de bord" },
-  { href: "/admin/commandes", label: "Commandes" },
-  { href: "/admin/commandes/releve", label: "Relevé" },
-  { href: "/admin/oeuvres", label: "Œuvres" },
-  { href: "/admin/artistes", label: "Artistes" },
-  { href: "/admin/collections", label: "Collections" },
-  { href: "/admin/contenu", label: "Contenu" },
-  { href: "/admin/clients", label: "Clients" },
-  { href: "/admin/newsletter", label: "Newsletter" },
-  { href: "/admin/parametres", label: "Paramètres" },
-  { href: "/admin/journal", label: "Journal" },
+  { href: "/bif", label: "Tableau de bord" },
+  { href: "/bif/commandes", label: "Commandes" },
+  { href: "/bif/commandes/releve", label: "Relevé" },
+  { href: "/bif/oeuvres", label: "Œuvres" },
+  { href: "/bif/artistes", label: "Artistes" },
+  { href: "/bif/collections", label: "Collections" },
+  { href: "/bif/contenu", label: "Contenu" },
+  { href: "/bif/clients", label: "Clients" },
+  { href: "/bif/newsletter", label: "Newsletter" },
+  { href: "/bif/parametres", label: "Paramètres" },
+  { href: "/bif/journal", label: "Journal" },
 ];
 
 /** Navigation de l'administration : le lien de la section ouverte est marqué. */
@@ -22,7 +22,7 @@ export function AdminNav() {
   const pathname = usePathname();
   // Lien actif : le plus long préfixe correspondant (« Relevé » plutôt que « Commandes »).
   const active = LINKS.filter(
-    (l) => pathname === l.href || (l.href !== "/admin" && pathname.startsWith(`${l.href}/`)),
+    (l) => pathname === l.href || (l.href !== "/bif" && pathname.startsWith(`${l.href}/`)),
   ).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
     <nav aria-label="Administration" className="border-b border-border bg-white px-6">
