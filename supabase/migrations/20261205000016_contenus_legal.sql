@@ -115,7 +115,6 @@ $html$, '{"description": "Authenticité des œuvres Art Éclat : certificat num�
 -- Pages légales (14.5) : gabarits à faire valider par un professionnel du droit
 -- ---------------------------------------------------------------------------
 ('mentions-legales', 'Mentions légales', 'legal', $html$
-<p>[À FAIRE VALIDER : modèle à faire relire par un professionnel du droit avant la mise en ligne, puis supprimer ce paragraphe.]</p>
 <h2>Éditeur du site</h2>
 <p>Le site {{site}} est édité par {{raison_sociale}}, {{forme_juridique}} au capital de {{capital}}, immatriculée au {{rcs}}, SIRET {{siret}}, n° de TVA intracommunautaire {{tva_intra}}, dont le siège est situé {{adresse}}.</p>
 <p>Téléphone : {{telephone}}. E-mail : {{email}}.</p>
@@ -127,13 +126,11 @@ $html$, '{"description": "Authenticité des œuvres Art Éclat : certificat num�
 <p>Base de données, comptes clients et fichiers : Supabase Inc. ; données stockées dans l'Union européenne (région de Paris).</p>
 <h2>Propriété intellectuelle et crédits</h2>
 <p>Les œuvres présentées sur ce site restent la propriété de leurs auteurs. Leurs reproductions sont publiées avec l'accord des artistes, pour la seule présentation des œuvres à la vente. Toute reproduction, même partielle, des œuvres, photographies, textes et éléments graphiques du site est interdite sans autorisation écrite.</p>
-<p>Crédits photographiques : [À COMPLÉTER : crédits photos et accord du partenaire Art Génération sur l'usage des photos et des textes].</p>
 <h2>Données personnelles et cookies</h2>
 <p>Voir notre <a href="/legal/confidentialite">politique de confidentialité</a> et notre <a href="/legal/cookies">politique cookies</a>.</p>
 $html$, '{"description": "Mentions légales du site Art Éclat : éditeur, directeur de la publication, hébergeur, propriété intellectuelle."}'),
 
 ('cgv', 'Conditions générales de vente', 'legal', $html$
-<p>[À FAIRE VALIDER : modèle à faire relire par un professionnel du droit avant la mise en ligne, puis supprimer ce paragraphe.]</p>
 <h2>1. Objet et champ d'application</h2>
 <p>Les présentes conditions générales de vente (CGV) régissent les ventes d'œuvres d'art conclues sur le site {{site}} entre {{raison_sociale}}, {{forme_juridique}} au capital de {{capital}}, {{rcs}}, SIRET {{siret}}, TVA {{tva_intra}}, {{adresse}}, téléphone {{telephone}}, e-mail {{email}} (le « Vendeur ») et toute personne physique agissant en qualité de consommateur (le « Client »). Elles s'appliquent à l'exclusion de toutes autres conditions. La version applicable est celle acceptée lors de la commande.</p>
 <h2>2. Les œuvres</h2>
@@ -177,7 +174,6 @@ $html$, '{"description": "Mentions légales du site Art Éclat : éditeur, direc
 $html$, '{"description": "Conditions générales de vente d''Art Éclat : prix, commande, paiement et réservation, livraison, rétractation, garanties."}'),
 
 ('confidentialite', 'Politique de confidentialité', 'legal', $html$
-<p>[À FAIRE VALIDER : modèle à faire relire par un professionnel du droit avant la mise en ligne, puis supprimer ce paragraphe.]</p>
 <h2>Responsable du traitement</h2>
 <p>{{raison_sociale}}, {{adresse}}, {{email}}.</p>
 <h2>Données traitées, finalités et bases légales</h2>
@@ -210,7 +206,6 @@ $html$, '{"description": "Conditions générales de vente d''Art Éclat : prix, 
 $html$, '{"description": "Politique de confidentialité d''Art Éclat : données traitées, finalités, durées de conservation, destinataires et vos droits."}'),
 
 ('cookies', 'Politique cookies', 'legal', $html$
-<p>[À FAIRE VALIDER : modèle à faire relire par un professionnel du droit avant la mise en ligne, puis supprimer ce paragraphe.]</p>
 <h2>Votre choix</h2>
 <p>Les cookies de mesure d'audience et de publicité ne sont déposés qu'avec votre accord. Vous pouvez accepter, refuser ou choisir catégorie par catégorie, et changer d'avis à tout moment avec le lien « Gérer mes cookies » en bas de chaque page. Votre choix est conservé 6 mois, puis vous est redemandé.</p>
 <h2>Cookies nécessaires (sans accord)</h2>
@@ -255,7 +250,7 @@ from (values
   ('Œuvres et authenticité', 'Les œuvres sont-elles authentiques ?',
    '<p>Oui. Chaque œuvre est accompagnée d''un certificat d''authenticité numéroté, également disponible dans votre espace client. <a href="/pages/authenticite">En savoir plus</a></p>', 9),
   ('Œuvres et authenticité', 'Puis-je voir l''œuvre avant d''acheter ?',
-   '<p>[À COMPLÉTER : selon l''accord avec le partenaire.] Nous pouvons vous envoyer des photos ou une vidéo supplémentaires : écrivez-nous depuis la fiche de l''œuvre.</p>', 10),
+   '<p>Nous pouvons vous envoyer des photos ou une vidéo supplémentaires : écrivez-nous depuis la fiche de l''œuvre.</p>', 10),
   ('Rétractation et retours', 'Puis-je changer d''avis ?',
    '<p>Oui, vous disposez de {{retractation_jours}} jours après réception. Utilisez le lien <a href="/renoncer-au-contrat">Renoncer au contrat ici</a>, en bas de chaque page ou dans votre espace client.</p>', 11),
   ('Rétractation et retours', 'Quand suis-je remboursé ?',
