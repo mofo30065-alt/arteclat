@@ -170,24 +170,25 @@ export async function OrderDetail({
               paiement à votre commande.
             </p>
 
-            <div className="flex flex-wrap gap-3 print:hidden">
-              <a
-                href={proformaHref}
-                download
-                className="inline-flex h-12 items-center gap-2 rounded-[6px] bg-btn-bg px-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-btn-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
-              >
-                <IconDownload size={18} />
-                Télécharger la facture proforma (PDF)
-              </a>
-              <PrintButton className="inline-flex h-12 items-center rounded-[6px] border border-text px-6 text-[13px] font-semibold uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text" />
+            {/* Action principale : suivre la commande ; PDF et impression restent discrets. */}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 print:hidden">
               {viewer === "guest" && (
                 <Link
                   href="/compte"
-                  className="inline-flex h-12 items-center rounded-[6px] border border-text px-6 text-[13px] font-semibold uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
+                  className="inline-flex h-12 items-center rounded-[6px] bg-btn-bg px-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-btn-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
                 >
                   Suivre ma commande
                 </Link>
               )}
+              <a
+                href={proformaHref}
+                download
+                className="inline-flex items-center gap-1.5 text-[14px] text-text-muted underline underline-offset-4 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
+              >
+                <IconDownload size={16} />
+                Télécharger la facture proforma (PDF)
+              </a>
+              <PrintButton className="inline-flex items-center text-[14px] text-text-muted underline underline-offset-4 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text" />
             </div>
           </section>
 
@@ -206,7 +207,8 @@ export async function OrderDetail({
             <Box title="Votre sécurité" icon={<IconShield size={20} />}>
               Nos coordonnées bancaires ne changent jamais. Nous ne vous demanderons jamais, par
               e-mail, SMS ou téléphone, de payer sur un autre compte. En cas de doute, vérifiez-les
-              dans votre espace client ou appelez-nous au {s.company.phone}.
+              dans votre espace client
+              {s.company.phone ? ` ou appelez-nous au ${s.company.phone}` : ""}.
             </Box>
           </div>
 
@@ -525,10 +527,17 @@ function Help({ o, s }: { o: OrderView; s: PublicSettings }) {
           </a>
         )}
         <p>
-          <a href={`mailto:${s.company.email}`} className="underline underline-offset-4">
-            {s.company.email}
-          </a>{" "}
-          · {s.company.phone} · {s.company.response_hours}
+          {s.company.email && (
+            <a href={`mailto:${s.company.email}`} className="underline underline-offset-4">
+              {s.company.email}
+            </a>
+          )}
+          {[s.company.phone, s.company.response_hours].filter(Boolean).length > 0 && (
+            <>
+              {s.company.email ? " · " : ""}
+              {[s.company.phone, s.company.response_hours].filter(Boolean).join(" · ")}
+            </>
+          )}
         </p>
       </div>
     </section>
