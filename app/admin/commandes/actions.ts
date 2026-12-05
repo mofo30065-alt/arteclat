@@ -3,6 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { after } from "next/server";
 import { getAdmin } from "@/lib/auth";
+import { sendPurchaseIfPaid } from "@/lib/analytics/measurement";
 import { processOutbox } from "@/lib/email/outbox";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -152,6 +153,7 @@ export async function orderAction(
   after(async () => {
     try {
       await processOutbox({ orderId: id });
+      await sendPurchaseIfPaid(id);
       await processOutbox({ limit: 20 }); // alertes « de nouveau disponible » (sans commande)
     } catch (e) {
       console.error("E-mails différés :", e);

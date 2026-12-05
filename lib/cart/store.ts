@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { track } from "@/lib/analytics/gtag";
 
 /**
  * Panier gardé dans le navigateur (spec 12.3) : œuvre, format de tirage éventuel, quantité.
@@ -89,6 +90,10 @@ export const sameLine = (
 
 /** Ajoute une œuvre ; une ligne identique voit sa quantité augmenter, dans la limite `max`. */
 export function addToCart(item: CartItem, max: number) {
+  track("add_to_cart", {
+    currency: "EUR",
+    items: [{ item_id: item.slug, item_variant: item.variantId ?? undefined, quantity: item.qty }],
+  });
   const list = read();
   const existing = list.find((l) => sameLine(l, item));
   if (existing) {

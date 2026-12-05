@@ -11,6 +11,7 @@ import {
   IconReturn,
   IconTruck,
 } from "@/components/ui/icons";
+import { annuaireUrl, siretDigits } from "@/lib/content/tokens";
 import { getMenus, getPublicSettings } from "@/lib/site/data";
 import { whatsappHref } from "@/lib/site/whatsapp";
 import { NewsletterForm } from "./footer/NewsletterForm";
@@ -134,6 +135,24 @@ export async function SiteFooter() {
         <div className="border-t border-border">
           <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-6 text-[13px] text-text-muted sm:flex-row sm:justify-between sm:px-8">
             <p>© {year} Art Éclat</p>
+            {/* Identité vérifiable, version courte (13.1). */}
+            <p className="text-center">
+              {settings.company.legal_name}
+              {settings.company.siret ? ` · SIRET ${settings.company.siret}` : ""}
+              {siretDigits(settings.company.siret) && (
+                <>
+                  {" · "}
+                  <a
+                    href={annuaireUrl(settings.company.siret)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline hover:text-text"
+                  >
+                    Vérifier notre entreprise
+                  </a>
+                </>
+              )}
+            </p>
             {/* Obligation 14.3 : le lien reste présent même si le menu du pied de page change. */}
             {!footer.some((c) => c.links.some((l) => l.href === "/renoncer-au-contrat")) && (
               <Link href="/renoncer-au-contrat" className="hover:text-text hover:underline">

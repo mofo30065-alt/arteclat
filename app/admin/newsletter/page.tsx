@@ -78,7 +78,9 @@ export default async function AdminNewsletterPage({
       <p className="text-[13px] text-text-muted">
         L&apos;export contient, pour chaque inscrit confirmé, la date du consentement, celle de la
         confirmation par e-mail, l&apos;origine et l&apos;adresse IP : c&apos;est la preuve du
-        consentement à conserver. Seuls les inscrits confirmés peuvent recevoir la newsletter.
+        consentement à conserver. Seuls les inscrits confirmés peuvent recevoir la newsletter. La
+        dernière colonne donne le lien de désinscription personnel de chaque inscrit : insérez-le
+        dans chaque lettre (champ de fusion de votre outil d&apos;envoi).
       </p>
       <form role="search" className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-[13px] font-semibold">

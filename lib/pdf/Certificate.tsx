@@ -16,6 +16,7 @@ export function CertificateDocument({
   company,
   logo,
   image,
+  specimen = false,
 }: {
   line: OrderLine;
   buyer: string;
@@ -28,6 +29,8 @@ export function CertificateDocument({
   company: PdfCompany;
   logo: PdfImage | null;
   image: PdfImage | null;
+  /** Exemple public (page « Authenticité et certificats », 13.2) : filigrane « SPÉCIMEN ». */
+  specimen?: boolean;
 }) {
   const nature =
     line.kindLabel && line.editionNumber
@@ -40,6 +43,25 @@ export function CertificateDocument({
       language="fr"
     >
       <Page size="A4" style={[st.page, { padding: 48 }]}>
+        {specimen && (
+          <Text
+            fixed
+            style={{
+              position: "absolute",
+              top: 360,
+              left: 0,
+              right: 0,
+              textAlign: "center",
+              fontFamily: "Helvetica-Bold",
+              fontSize: 96,
+              letterSpacing: 8,
+              color: "#d8d8d8",
+              transform: "rotate(-35deg)",
+            }}
+          >
+            SPÉCIMEN
+          </Text>
+        )}
         <View style={{ alignItems: "center" }}>
           {logo && <PdfImg src={logo} style={{ width: 140, marginBottom: 18 }} />}
           <Text style={[st.title, { fontSize: 18, marginTop: 0, letterSpacing: 2 }]}>

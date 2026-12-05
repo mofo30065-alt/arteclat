@@ -1,8 +1,8 @@
 "use server";
 
-import { headers } from "next/headers";
 import { z } from "zod";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { requestNewsletter } from "@/lib/newsletter";
+import { allowRequest, clientIp } from "@/lib/security/request";
 
 export type NewsletterState =
   { status: "idle" } | { status: "success" } | { status: "error"; message: string; email?: string };
@@ -14,8 +14,8 @@ const schema = z.object({
 
 /**
  * Inscription à la newsletter (spec 7.6, 14.6) : consentement explicite (case non pré-cochée)
- * et preuve conservée (date, IP, source). L'e-mail de confirmation (double opt-in) arrive
- * avec les e-mails transactionnels ; d'ici là, l'adresse reste « non confirmée ».
+ * et preuve conservée (date, IP, source), puis e-mail de confirmation (double opt-in) : l'adresse
+ * ne reçoit rien tant qu'elle n'est pas confirmée.
  */
 export async function subscribeNewsletter(
   _prev: NewsletterState,
@@ -40,24 +40,17 @@ export async function subscribeNewsletter(
     };
   }
 
-  const h = await headers();
-  const rawIp = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "";
-  // Colonne `inet` : une valeur d'en-tête mal formée ne doit pas faire échouer l'inscription.
-  const ip = z.union([z.ipv4(), z.ipv6()]).safeParse(rawIp).success ? rawIp : null;
-
-  const { error } = await createAdminClient().from("newsletter_subscribers").upsert(
-    {
-      email: parsed.data.email,
-      consent_at: new Date().toISOString(),
-      source: "pied-de-page",
-      ip,
-      unsubscribed_at: null,
-    },
-    { onConflict: "email" },
-  );
-
-  if (error) {
-    console.error("Inscription newsletter impossible :", error.message);
+  const ip = await clientIp();
+  // Au plus 5 demandes par heure et par adresse IP (envoi d'e-mails de confirmation).
+  if (!(await allowRequest("newsletter", ip, 5, 3600))) {
+    return {
+      status: "error",
+      email,
+      message: "Trop de demandes depuis cette connexion. Réessayez un peu plus tard.",
+    };
+  }
+  const ok = await requestNewsletter({ email: parsed.data.email, source: "pied-de-page", ip });
+  if (!ok) {
     return {
       status: "error",
       email,

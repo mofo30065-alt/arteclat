@@ -4,6 +4,7 @@ import { deletePage, restorePageVersion, savePage } from "@/app/admin/contenu/ac
 import { AdminForm } from "@/components/admin/AdminForm";
 import { AdminTitle, Section, SelectInput, TextArea, TextInput } from "@/components/admin/fields";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
+import { TOKEN_NAMES } from "@/lib/content/tokens";
 import { formatDateTime } from "@/lib/order/transfer";
 import { createClient } from "@/lib/supabase/server";
 
@@ -60,11 +61,37 @@ export default async function EditPagePage({ params }: PageProps<"/admin/contenu
               ]}
             />
           </div>
-          <RichTextEditor label="Texte" name="body_html" defaultValue={page?.body_html} minHeight={360} />
+          <RichTextEditor
+            label="Texte"
+            name="body_html"
+            defaultValue={page?.body_html}
+            minHeight={360}
+          />
+          <p className="text-[13px] text-text-muted">
+            Repères remplacés à l&apos;affichage par les valeurs des Paramètres :{" "}
+            {TOKEN_NAMES.map((t) => `{{${t}}}`).join(" · ")}. Adresse publique :{" "}
+            {page ? (
+              <code>{page.kind === "legal" ? `/legal/${page.slug}` : `/pages/${page.slug}`}</code>
+            ) : (
+              "/pages/… (contenu) ou /legal/… (page légale)"
+            )}
+            .
+          </p>
         </Section>
         <Section title="Référencement">
-          <TextInput label="Titre pour Google" name="seo_title" defaultValue={seo.title} maxLength={70} />
-          <TextArea label="Description pour Google" name="seo_description" defaultValue={seo.description} rows={2} maxLength={170} />
+          <TextInput
+            label="Titre pour Google"
+            name="seo_title"
+            defaultValue={seo.title}
+            maxLength={70}
+          />
+          <TextArea
+            label="Description pour Google"
+            name="seo_description"
+            defaultValue={seo.description}
+            rows={2}
+            maxLength={170}
+          />
         </Section>
       </AdminForm>
 
@@ -72,7 +99,10 @@ export default async function EditPagePage({ params }: PageProps<"/admin/contenu
         <Section title="Versions précédentes">
           <ul className="divide-y divide-border">
             {versions.map((v) => (
-              <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-[14px]">
+              <li
+                key={v.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-2 text-[14px]"
+              >
                 <span>
                   Version {v.version} — {v.title}{" "}
                   <span className="text-text-muted">({formatDateTime(v.created_at)})</span>

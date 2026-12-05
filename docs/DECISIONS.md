@@ -369,3 +369,41 @@ Les champs de la société sont obligatoires, car ils figurent sur les factures 
 
 ### D75. Tests de la phase 9
 `supabase/tests/back_office.test.sql` vérifie le refus de toutes les fonctions d'administration pour un anonyme et pour un client, ainsi que le journal, les versions de pages, le relevé et l'IBAN (journal et alerte A3). Il s'exécute dans une transaction annulée : aucune donnée n'est conservée et aucun e-mail n'est envoyé.
+## 2026-12-05 — Phase 10 : contenus, légal, SEO, mesure
+
+### D76. Textes reliés aux paramètres
+Les pages de contenu, les pages légales et la FAQ contiennent des repères `{{raison_sociale}}`, `{{siret}}`, `{{reservation_jours}}`, `{{livraison_forfait}}`… remplacés à l'affichage par les Paramètres (liste sous l'éditeur de page, code : `lib/content/tokens.ts`). Une information changée dans l'admin se met à jour partout, sans retoucher les textes. Une valeur pas encore connue reste affichée « [À COMPLÉTER : …] ». Un repère inconnu reste visible tel quel, pour être remarqué. `{{lien_annuaire}}` mène à la fiche officielle de l'entreprise une fois le SIRET (14 chiffres) saisi, sinon à l'accueil de l'annuaire.
+
+### D77. Pages légales : gabarits à faire valider
+Mentions légales, CGV (avec le formulaire type de rétractation en annexe et en PDF), politique de confidentialité et politique cookies sont créées dans la base, éditables et versionnées (D68). Chacune commence par « [À FAIRE VALIDER : …] », à supprimer après la relecture juridique. Les CGV reprennent D24 (dépôt-vente, Art Éclat seul vendeur) et D34 (virement ; carte « pas encore proposée »). La plateforme européenne de règlement en ligne des litiges n'est pas citée : elle a fermé en juillet 2025. Adresses : `/pages/…` pour le contenu, `/legal/…` pour le légal (type choisi dans l'admin).
+
+### D78. FAQ et page « Paiement sécurisé » selon D34
+La FAQ (footer, avant le panier) ne nomme pas le moyen de paiement : elle renvoie à la page « Paiement sécurisé ». Celle-ci présente les deux options (virement disponible, carte « bientôt disponible ») et le déroulé du virement de l'annexe 24.2. Phrase corrigée pour rester exacte (13.6) : le virement instantané « ne peut pas coûter plus cher qu'un virement classique » depuis janvier 2025, au lieu de « est gratuit ». Questions retirées : carte cadeau (pas encore en vente) et avis (D65).
+
+### D79. Newsletter : double opt-in
+L'inscription (pied de page, checkout) enregistre la preuve du consentement puis envoie un lien de confirmation signé ; tant qu'il n'est pas cliqué, l'adresse reste « non confirmée » et ne doit rien recevoir. Le clic mène à une page avec un bouton « Confirmer » (un antivirus qui ouvre les liens ne confirme rien). Depuis l'espace client, l'adresse est déjà prouvée par le lien de connexion : l'inscription est confirmée directement. Une réinscription après désinscription se confirme à nouveau. Les lettres partent depuis l'outil d'envoi du propriétaire : l'export CSV contient pour chaque inscrit son lien de désinscription personnel, à insérer dans chaque lettre. 5 demandes par heure et par IP.
+
+### D80. Contact
+Formulaire (nom, e-mail, téléphone et n° de commande facultatifs, sujet, message) envoyé à `ADMIN_NOTIFICATION_EMAIL`, avec l'adresse du visiteur en « répondre à ». Aucun accusé n'est envoyé au visiteur : le formulaire ne peut pas servir à écrire à un tiers. Champ piège, Turnstile, 5 messages par heure et par IP. Les messages ne sont pas stockés en base (simplicité) : ils restent dans la boîte de réception.
+
+### D81. Nos artistes
+`/artistes` liste les artistes qui ont au moins une œuvre publiée (ordre défini dans l'admin ou A → Z), avec le nombre d'œuvres disponibles. La page d'un artiste reste sa collection `/collections/[slug]` (déjà construite avec filtres, D40) ; `/artistes/[slug]` (adresse de la spec, utilisée par les menus et l'accueil) redirige de façon permanente vers cette collection ; un artiste inconnu renvoie vers `/artistes`. JSON-LD `Person` sur ces collections.
+
+### D82. Mesure Google : rien avant consentement
+- Le script gtag.js n'est ajouté à la page qu'après un « accepter » (mesure ou publicité). Il démarre avec les quatre signaux Consent Mode v2 refusés, puis reçoit le choix réel. Un retrait repasse les signaux à « refusé » et efface les cookies `_ga`, `_gcl_au` et `ae_gclid`.
+- Identifiants : ceux des Paramètres, sinon `NEXT_PUBLIC_GA_MEASUREMENT_ID` / `NEXT_PUBLIC_GOOGLE_ADS_ID`. Sans identifiant, rien ne se charge et le bandeau ne s'affiche pas d'office (D30).
+- Événements : `view_item_list`, `view_item`, `add_to_wishlist`, `add_to_cart`, `begin_checkout`, `place_order` (une fois, dans les 24 h suivant la commande). `purchase` part du serveur (Measurement Protocol, `GA_API_SECRET`) quand le paiement complet est confirmé, une seule fois, et seulement si l'acheteur avait accepté la mesure (identifiant `_ga` enregistré à la commande).
+- `gclid` / `gbraid` / `wbraid` : lus à l'arrivée, gardés en mémoire, écrits dans le cookie `ae_gclid` (90 jours) seulement avec l'accord « publicité », puis copiés dans `orders.marketing` à la commande.
+- Pas d'export des conversions hors ligne dans l'admin pour l'instant (D2 : admin simple). Les identifiants de clic sont enregistrés : l'export pourra être ajouté quand une campagne Google Ads sera lancée.
+
+### D83. SEO
+`sitemap.xml` : accueil, artistes, FAQ, contact, collections non vides, œuvres disponibles et réservées (les vendues restent en ligne mais sortent du plan), pages de contenu et légales. `robots.txt` exclut admin, compte, commande, panier, favoris, recherche, liens d'e-mail. JSON-LD ajoutés : `Organization` et `WebSite` + `SearchAction` (accueil, sans aucune valeur « à compléter »), `BreadcrumbList` (fiches et collections), `FAQPage`, `Person`. Image de partage par défaut : avatar de la marque.
+
+### D84. Certificat spécimen
+`/certificat-specimen.pdf` : le vrai gabarit de certificat, avec une œuvre et un acquéreur fictifs et un grand filigrane « SPÉCIMEN » (13.2). Lien depuis la page « Authenticité et certificats ».
+
+### D85. Pied de page : identité courte
+La ligne basse affiche la raison sociale et le SIRET (13.1), et le lien « Vérifier notre entreprise » dès qu'un SIRET valide est saisi.
+
+### D86. Page de commande rendue à la demande
+`npm run build` échouait sur `/commande/confirmation/[numero]` (depuis la phase 7) : l'en-tête, le bouton WhatsApp et la mesure des visites lisent l'adresse de la page, inconnue au moment du précalcul pour une page à paramètre sans liste préalable. Cette page est privée (numéro + jeton) : elle est désormais rendue à la demande (`instant = false`), comme l'espace client et l'admin. Une page de contenu inexistante (`/pages/…`) affiche la page introuvable avec `noindex` ; le code HTTP reste 200 (rendu en flux), comme pour les fiches œuvres.

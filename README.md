@@ -56,4 +56,8 @@ Les deux imports se relancent sans créer de doublon : `import:catalogues` d'abo
 - [x] Phase 4 : pages collection (`/collections/[slug]`), filtres, tri, densité de grille, pagination, URL partageables, favoris (`/favoris`), page 404
 - [x] Phase 5 : fiche œuvre (`/oeuvres/[slug]`), galerie et visionneuse, disponibilité, accordéons, formats de tirage, panier (tiroir), recommandations, barre d'achat mobile, JSON-LD
 - [x] Phase 6 : accueil piloté par `home_sections` (carrousel hero, sélections, nouveautés, univers, artiste phare, éditions, OBEY, sculptures, œuvres sur papier, arguments au défilement, qui sommes-nous, 3 étapes, FAQ)
-- [ ] Phases 7 à 11 : voir la section 21 du cahier des charges
+- [x] Phase 7 : panier, checkout, création de commande, instructions de virement, e-mails 1 et A1
+- [x] Phase 8 : vie de la commande, facture et certificat, e-mails 2 à 13, espace client, rétractation en ligne
+- [x] Phase 9 : back-office complet
+- [x] Phase 10 : pages de contenu et légales (`/pages/…`, `/legal/…`, à faire valider), FAQ, contact, artistes, newsletter en double opt-in, sitemap, robots, JSON-LD, GA4 / Google Ads après consentement
+- [ ] Phase 11 : finitions et livraison

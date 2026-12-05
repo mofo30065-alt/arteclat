@@ -14,7 +14,8 @@ export function NewsletterForm() {
   if (state.status === "success") {
     return (
       <p role="status" className="text-[14px]">
-        Merci ! Votre inscription est enregistrée.
+        Merci ! Pour finaliser votre inscription, cliquez sur le lien que nous venons de vous
+        envoyer par e-mail.
       </p>
     );
   }

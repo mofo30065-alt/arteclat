@@ -11,6 +11,7 @@ import {
   parseStatement,
   type Proposal,
 } from "@/lib/admin/statement";
+import { sendPurchaseIfPaid } from "@/lib/analytics/measurement";
 import { processOutbox } from "@/lib/email/outbox";
 
 export type StatementState = ActionState & {
@@ -138,6 +139,7 @@ export async function confirmStatementLine(_prev: ActionState, fd: FormData): Pr
   after(async () => {
     try {
       await processOutbox({ orderId });
+      await sendPurchaseIfPaid(orderId);
     } catch (e) {
       console.error("E-mails après relevé :", e);
     }

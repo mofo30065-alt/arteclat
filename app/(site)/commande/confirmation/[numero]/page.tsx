@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AnalyticsEvent } from "@/components/analytics/AnalyticsEvent";
 import { OrderDetail } from "@/components/order/OrderDetail";
 import { loadOrderWithToken } from "@/lib/order/server";
+
+// Page privée, propre à chaque commande (numéro + jeton) : rien à précalculer, rendu à la demande.
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "Votre commande",
@@ -25,6 +29,11 @@ export default function ConfirmationPage(props: PageProps<"/commande/confirmatio
   );
 }
 
+/** Commande passée depuis moins de 24 h (événement `place_order`). */
+function placedRecently(iso: string) {
+  return Date.now() - Date.parse(iso) < 24 * 3600_000;
+}
+
 function Loading() {
   return (
     <div aria-busy="true" aria-label="Chargement de votre commande" className="space-y-6">
@@ -43,5 +52,24 @@ async function Confirmation({
   const token = typeof sp.t === "string" ? sp.t : "";
   const loaded = await loadOrderWithToken(decodeURIComponent(numero), token);
   if (!loaded) notFound();
-  return <OrderDetail loaded={loaded} viewer="guest" />;
+  const o = loaded.order;
+  // Commande passée (conversion secondaire, 20.4) : une fois, juste après la commande.
+  const fresh = o.status === "pending_payment" && placedRecently(o.created_at);
+  return (
+    <>
+      {fresh && (
+        <AnalyticsEvent
+          name="place_order"
+          onceKey={`commande:${o.number}`}
+          params={{
+            transaction_id: o.number,
+            value: o.total_cents / 100,
+            currency: "EUR",
+            shipping: o.shipping_cents / 100,
+          }}
+        />
+      )}
+      <OrderDetail loaded={loaded} viewer="guest" />
+    </>
+  );
 }

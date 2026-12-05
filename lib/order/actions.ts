@@ -1,7 +1,10 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { cookies } from "next/headers";
 import { after } from "next/server";
+import { marketingFromCookies } from "@/lib/analytics/marketing";
+import { requestNewsletter } from "@/lib/newsletter";
 import { processOutbox } from "@/lib/email/outbox";
 import { allowRequest, clientIp, verifyTurnstile } from "@/lib/security/request";
 import { getPublicSettings } from "@/lib/site/data";
@@ -103,6 +106,7 @@ export async function placeOrder(
   }
 
   const db = createAdminClient();
+  const cookieStore = await cookies();
   const slugs = [...new Set(d.cart.map((l) => l.slug))];
   const { data: artworks, error: readError } = await db
     .from("artworks")
@@ -177,6 +181,8 @@ export async function placeOrder(
       customer_note: d.note ?? null,
       company: d.company_name ? { name: d.company_name, vat: d.company_vat ?? null } : null,
       payment_method: d.payment,
+      // Identifiants de clic et client GA4, présents seulement après consentement (20.4).
+      marketing: marketingFromCookies((n) => cookieStore.get(n)?.value),
     },
   });
 
@@ -224,17 +230,9 @@ export async function placeOrder(
   updateTag("artworks");
   for (const s of slugs) updateTag(`artwork:${s}`);
 
+  // Newsletter cochée au checkout : e-mail de confirmation (double opt-in, 14.6), sans retarder.
   if (d.newsletter) {
-    await db.from("newsletter_subscribers").upsert(
-      {
-        email: d.email,
-        consent_at: new Date().toISOString(),
-        source: "commande",
-        ip,
-        unsubscribed_at: null,
-      },
-      { onConflict: "email" },
-    );
+    after(() => requestNewsletter({ email: d.email, source: "commande", ip }));
   }
 
   // Proforma, e-mail 1 au client et A1 à l'administrateur, sans retarder la redirection.

@@ -10,12 +10,15 @@ import {
   VisualSection,
   type TileLayout,
 } from "@/components/home/HomeBlocks";
+import { jsonLdString } from "@/lib/catalog/artwork-content";
 import { toCardData } from "@/lib/catalog/card";
 import type { CatalogItem } from "@/lib/catalog/collection";
 import { getCatalog, getCatalogueSlugs } from "@/lib/catalog/data";
 import { artistSelection, newestAvailable } from "@/lib/home/artworks";
 import { getHomeRows } from "@/lib/home/data";
 import { homeVars, parseSections, type HomeSection, type Visual } from "@/lib/home/sections";
+import { publicEnv } from "@/lib/env";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { getPublicSettings } from "@/lib/site/data";
 import { storageUrl } from "@/lib/storage";
 
@@ -67,6 +70,15 @@ export default async function Home() {
 
   return (
     <>
+      {[organizationJsonLd(settings, publicEnv.siteUrl), websiteJsonLd(publicEnv.siteUrl)].map(
+        (data, i) => (
+          <script
+            key={i}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: jsonLdString(data) }}
+          />
+        ),
+      )}
       <h1 className="sr-only">Art Éclat, galerie d&apos;art contemporain en ligne</h1>
       {sections.map((s) => (
         <Section key={s.id} section={s} catalog={catalog} catalogueIds={catalogueIds} />

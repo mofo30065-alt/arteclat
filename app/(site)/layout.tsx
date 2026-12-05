@@ -1,17 +1,18 @@
+import { GoogleTags } from "@/components/analytics/GoogleTags";
 import { VisitBeacon } from "@/components/analytics/VisitBeacon";
 import { CookieBanner } from "@/components/consent/CookieBanner";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { tagIds } from "@/lib/analytics/ids";
 import { getPublicSettings } from "@/lib/site/data";
 import { whatsappHref } from "@/lib/site/whatsapp";
 
 /** Structure commune des pages publiques (spec 7) : en-tête, contenu, pied de page. */
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const settings = await getPublicSettings();
-  const trackersConfigured = !!(
-    settings.tracking.ga4_measurement_id || settings.tracking.google_ads_id
-  );
+  const ids = tagIds(settings);
+  const trackersConfigured = !!(ids.ga4 || ids.ads);
 
   return (
     <>
@@ -29,6 +30,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <WhatsAppButton href={whatsappHref(settings.contact)} />
       <CookieBanner trackersConfigured={trackersConfigured} />
       <VisitBeacon />
+      <GoogleTags ids={ids} />
     </>
   );
 }

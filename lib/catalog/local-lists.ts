@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { track } from "@/lib/analytics/gtag";
 
 /**
  * Listes gardées dans le navigateur du visiteur (slugs d'œuvres) :
@@ -80,6 +81,7 @@ export function toggleFavorite(slug: string): boolean {
   const list = read("favorites");
   const has = list.includes(slug);
   write("favorites", has ? list.filter((s) => s !== slug) : [slug, ...list]);
+  if (!has) track("add_to_wishlist", { items: [{ item_id: slug }] });
   return !has;
 }
 

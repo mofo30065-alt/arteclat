@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getCustomer } from "@/lib/auth";
 import { safeNext, sendMagicLink } from "@/lib/auth/magic-link";
+import { requestNewsletter } from "@/lib/newsletter";
 import { allowRequest, clientIp, verifyTurnstile } from "@/lib/security/request";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -87,21 +88,20 @@ export async function setNewsletter(subscribed: boolean): Promise<FormState> {
   if (!customer) return { ok: false, message: "Votre session a expiré. Reconnectez-vous." };
   const db = createAdminClient();
   const now = new Date().toISOString();
-  const { error } = subscribed
-    ? await db.from("newsletter_subscribers").upsert(
-        {
-          email: customer.email.toLowerCase(),
-          consent_at: now,
-          source: "espace-client",
-          ip: await clientIp(),
-          unsubscribed_at: null,
-        },
-        { onConflict: "email" },
-      )
-    : await db
-        .from("newsletter_subscribers")
-        .update({ unsubscribed_at: now })
-        .eq("email", customer.email.toLowerCase());
+  // Adresse prouvée par le lien de connexion : inscription confirmée sans e-mail (14.6).
+  const error = subscribed
+    ? !(await requestNewsletter({
+        email: customer.email,
+        source: "espace-client",
+        ip: await clientIp(),
+        verified: true,
+      }))
+    : (
+        await db
+          .from("newsletter_subscribers")
+          .update({ unsubscribed_at: now })
+          .eq("email", customer.email.toLowerCase())
+      ).error;
   if (error) return { ok: false, message: "Enregistrement impossible. Réessayez." };
   return {
     ok: true,

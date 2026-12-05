@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { GoogleTags } from "@/components/analytics/GoogleTags";
 import { HowItWorks } from "@/components/checkout/HowItWorks";
 import { IconLock } from "@/components/ui/icons";
+import { tagIds } from "@/lib/analytics/ids";
 import { getPublicSettings } from "@/lib/site/data";
 
 /**
@@ -68,6 +70,8 @@ export default async function CheckoutLayout({ children }: LayoutProps<"/">) {
           {s.company.response_hours}
         </p>
       </footer>
+      {/* Choix fait sur le site : appliqué ici aussi (pas de bandeau dans le tunnel). */}
+      <GoogleTags ids={tagIds(s)} />
     </>
   );
 }

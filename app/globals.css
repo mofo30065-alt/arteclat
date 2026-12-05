@@ -720,3 +720,27 @@ html:has(.drawer[open]) {
     display: none !important;
   }
 }
+
+/* Pages de contenu et pages légales (phase 10) */
+.content-text h2 {
+  margin-top: 2em;
+  font-family: var(--font-heading, inherit);
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text, inherit);
+}
+.content-text h3 {
+  margin-top: 1.5em;
+  font-weight: 700;
+}
+.content-text ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.content-text li + li {
+  margin-top: 0.35em;
+}
+.content-text code {
+  font-size: 0.9em;
+}

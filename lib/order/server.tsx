@@ -115,7 +115,7 @@ async function fetchImage(url: string): Promise<PdfImage | null> {
 }
 
 let logoCache: PdfImage | null | undefined;
-async function logo(): Promise<PdfImage | null> {
+export async function logo(): Promise<PdfImage | null> {
   if (logoCache !== undefined) return logoCache;
   try {
     const data = await readFile(

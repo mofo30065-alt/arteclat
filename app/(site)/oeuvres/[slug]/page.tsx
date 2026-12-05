@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { AnalyticsEvent } from "@/components/analytics/AnalyticsEvent";
 import { FollowArtistButton } from "@/components/artwork/AlertForms";
 import { AvailabilityBlock } from "@/components/artwork/AvailabilityBlock";
 import { ArtworkGallery } from "@/components/artwork/ArtworkGallery";
@@ -12,6 +13,7 @@ import { RecentlyViewed } from "@/components/catalog/RecentlyViewed";
 import { Accordion, AccordionItem } from "@/components/ui/Accordion";
 import { IconLock, IconReturn, IconTruck } from "@/components/ui/icons";
 import { publicEnv } from "@/lib/env";
+import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { getArtwork } from "@/lib/catalog/artwork";
 import {
   aboutHtml,
@@ -74,6 +76,8 @@ export async function generateMetadata({
     alternates: { canonical: `/oeuvres/${a.slug}` },
     openGraph: {
       type: "website",
+      siteName: "Art Éclat",
+      locale: "fr_FR",
       title: `${a.title} – ${a.artist.name}`,
       description,
       images: image
@@ -128,7 +132,38 @@ async function ArtworkContent({ params }: { params: Params }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdString(
+            breadcrumbJsonLd(publicEnv.siteUrl, [
+              { name: "Accueil", href: "/" },
+              { name: "Œuvres", href: "/collections/toutes-les-oeuvres" },
+              ...(a.catalogue
+                ? [{ name: a.catalogue.name, href: `/collections/${a.catalogue.slug}` }]
+                : []),
+              { name: a.title },
+            ]),
+          ),
+        }}
+      />
       <RememberViewed slug={a.slug} />
+      <AnalyticsEvent
+        name="view_item"
+        params={{
+          currency: "EUR",
+          value: a.priceCents / 100,
+          items: [
+            {
+              item_id: a.slug,
+              item_name: a.title,
+              item_brand: a.artist.name,
+              item_category: a.typeLabel ?? undefined,
+              price: a.priceCents / 100,
+            },
+          ],
+        }}
+      />
 
       <div className="mx-auto w-full max-w-[1600px] px-4 pb-16 pt-6 sm:px-8 xl:px-12">
         <Breadcrumb artwork={a} />

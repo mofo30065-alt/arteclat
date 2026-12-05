@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AnalyticsEvent } from "@/components/analytics/AnalyticsEvent";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { RecentlyViewed } from "@/components/catalog/RecentlyViewed";
 import { ActiveFilters } from "@/components/catalog/collection/ActiveFilters";
@@ -9,6 +10,7 @@ import { CollectionIntro } from "@/components/catalog/collection/CollectionIntro
 import { CollectionShell } from "@/components/catalog/collection/CollectionShell";
 import { Pagination } from "@/components/catalog/collection/Pagination";
 import { Reveal } from "@/components/motion/Reveal";
+import { jsonLdString } from "@/lib/catalog/artwork-content";
 import { toCardData } from "@/lib/catalog/card";
 import {
   collectionItems,
@@ -27,6 +29,10 @@ import {
   serializeQuery,
   sortRows,
 } from "@/lib/catalog/filters";
+import { htmlToText } from "@/lib/content/tokens";
+import { publicEnv } from "@/lib/env";
+import { breadcrumbJsonLd, personJsonLd } from "@/lib/seo/jsonld";
+import { storageUrl } from "@/lib/storage";
 
 const ALL = "toutes-les-oeuvres";
 
@@ -89,8 +95,34 @@ export default function CollectionPage({ params, searchParams }: PageProps<"/col
 async function CollectionHeader({ params }: { params: Params }) {
   const category = await loadCategory(params);
   const title = collectionTitle(category);
+  const href = `/collections/${category.slug}`;
+  const structured: unknown[] = [
+    breadcrumbJsonLd(publicEnv.siteUrl, [
+      { name: "Accueil", href: "/" },
+      ...(category.slug === ALL
+        ? [{ name: "Œuvres" }]
+        : [{ name: "Œuvres", href: `/collections/${ALL}` }, { name: title }]),
+    ]),
+  ];
+  if (category.kind === "artiste") {
+    structured.push(
+      personJsonLd(publicEnv.siteUrl, {
+        name: category.name,
+        href,
+        image: category.imagePath ? storageUrl(category.imagePath) : null,
+        description: category.introHtml ? htmlToText(category.introHtml).slice(0, 500) : null,
+      }),
+    );
+  }
   return (
     <header className="px-4 pb-10 pt-6 sm:px-8 xl:px-12">
+      {structured.map((data, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(data) }}
+        />
+      ))}
       <nav aria-label="Fil d'Ariane" className="mx-auto max-w-[1600px]">
         <ol className="flex flex-wrap gap-x-2 text-[11px] uppercase tracking-[0.08em] text-text-muted">
           <li>
@@ -182,6 +214,20 @@ async function CollectionResults({
         labels={{
           artists: artistNames,
           styles: new Map(styles.map((s) => [s.value, s.label])),
+        }}
+      />
+      <AnalyticsEvent
+        name="view_item_list"
+        params={{
+          item_list_id: category.slug,
+          item_list_name: collectionTitle(category),
+          items: items.slice(0, 20).map((i, n) => ({
+            item_id: i.slug,
+            item_name: i.title,
+            item_brand: i.artistName,
+            price: i.priceCents / 100,
+            index: n,
+          })),
         }}
       />
       <div className="mx-auto w-full max-w-[1600px] px-4 pb-20 pt-10 sm:px-8 xl:px-12">
