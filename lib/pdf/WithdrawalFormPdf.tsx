@@ -34,8 +34,8 @@ export function WithdrawalFormDocument({
         <View style={[st.box, { marginTop: 20 }]}>
           <Text>À l&apos;attention de :</Text>
           <Text style={[st.bold, { marginTop: 4 }]}>{company.legalName}</Text>
-          <Text>{company.address}</Text>
-          <Text>{company.email}</Text>
+          {company.address && <Text>{company.address}</Text>}
+          {company.email && <Text>{company.email}</Text>}
         </View>
 
         <Text style={{ marginTop: 20 }}>

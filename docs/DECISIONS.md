@@ -57,7 +57,7 @@ Renvoie `settings.data` sans la clé `private`. Une vue « security definer » e
 Valeur par défaut : l'IBAN d'exemple des documentations (`FR76 3000 6000 0112 3456 7890 189`), titulaire « [DÉMO] ART ECLAT », `bank.is_demo = true`. Le premier `update_bank_details` passe `is_demo` à `false`. Phase 7 : avertissement « DÉMO » sur les instructions de virement et **commandes refusées en production tant que `is_demo` est vrai**.
 
 ### D12. Titulaire du compte distinct de la raison sociale
-La spec (13.1) prévoit un paramètre unique. Les deux sont stockés séparément (`company.legal_name`, `bank.account_holder`) pour que la page Paiement de l'admin ne modifie que les coordonnées bancaires ; l'admin affichera un avertissement s'ils diffèrent (la vérification du bénéficiaire par la banque de l'acheteur échouerait).
+Les deux sont stockés séparément (`company.legal_name`, `bank.account_holder`) pour que la page Paiement de l'admin ne modifie que les coordonnées bancaires. La règle initiale sur l'identité entre les deux noms est précisée par D84 : un gestionnaire peut être titulaire du compte.
 
 ### D13. Autres choix
 - Numéros de facture `FA-000001`, continus sans trou (compteur verrouillé dans la transaction de paiement, pas une séquence Postgres qui peut sauter des valeurs).
@@ -398,6 +398,9 @@ Formulaire (nom, e-mail, téléphone et n° de commande facultatifs, sujet, mess
 
 ### D83. SEO
 `sitemap.xml` : accueil, artistes, FAQ, contact, collections non vides, œuvres disponibles et réservées (les vendues restent en ligne mais sortent du plan), pages de contenu et légales. `robots.txt` exclut admin, compte, commande, panier, favoris, recherche, liens d'e-mail. JSON-LD ajoutés : `Organization` et `WebSite` + `SearchAction` (accueil, sans aucune valeur « à compléter »), `BreadcrumbList` (fiches et collections), `FAQPage`, `Person`. Image de partage par défaut : avatar de la marque.
+
+### D84. Comptes de gestionnaires pour les virements
+Le titulaire affiché peut être un gestionnaire mandaté par Art Éclat pour encaisser les paiements ; il n'a donc pas à porter le nom « Art Éclat ». Le nom exact du titulaire reste affiché dans les instructions et doit correspondre à l'IBAN. Les coordonnées peuvent changer : les clients dont la commande attend un virement sont avertis par e-mail et les instructions de leur page de commande sont actualisées. Les textes publics ne doivent pas promettre que les coordonnées ne changeront jamais ni déconseiller globalement un bénéficiaire différent.
 
 ### D84. Certificat spécimen
 `/certificat-specimen.pdf` : le vrai gabarit de certificat, avec une œuvre et un acquéreur fictifs et un grand filigrane « SPÉCIMEN » (13.2). Lien depuis la page « Authenticité et certificats ».

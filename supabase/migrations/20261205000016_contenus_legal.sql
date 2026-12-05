@@ -11,7 +11,6 @@ insert into public.pages (slug, title, kind, body_html, seo) values
 ('qui-sommes-nous', 'Qui sommes-nous', 'content', $html$
 <h2>Art Éclat, galerie d'art contemporain en ligne</h2>
 <p>Art Éclat est née d'une conviction simple : l'art contemporain doit être accessible à tous, où que l'on vive. Nous sélectionnons des œuvres originales et des éditions limitées d'artistes reconnus comme de talents à découvrir : peinture, street art, pop art, photographie, dessin et sculpture.</p>
-<p>[À COMPLÉTER : phrase à garder seulement si la galerie Art Génération l'autorise] En partenariat avec la galerie Art Génération, présente à Paris et à Lyon, nous proposons une collection riche, pour tous les budgets, des éditions d'art aux pièces uniques de grand format.</p>
 <h2>Des œuvres confiées par les artistes</h2>
 <p>Les œuvres nous sont confiées par les artistes. {{raison_sociale}} les vend en son nom et les expédie lui-même : vous avez un seul interlocuteur, une seule facture, et vos droits (rétractation, garanties) s'exercent auprès de nous.</p>
 <h2>Nos engagements</h2>
@@ -23,7 +22,7 @@ insert into public.pages (slug, title, kind, body_html, seo) values
 <li><strong>Des conseils</strong> : une question sur une œuvre, un format, un accrochage ? Écrivez-nous. {{horaires}}.</li>
 </ul>
 <h2>Qui est derrière Art Éclat ?</h2>
-<p>{{raison_sociale}}, {{forme_juridique}} au capital de {{capital}}, SIRET {{siret}}, {{adresse}}. {{lien_annuaire}}</p>
+<p>Art Éclat est le nom commercial de la galerie en ligne. Adresse : {{adresse}}.</p>
 $html$, '{"description": "Art Éclat, galerie d''art contemporain en ligne : œuvres originales et éditions limitées d''artistes, certificat d''authenticité, livraison assurée."}'),
 
 ('comment-acheter', 'Comment acheter une œuvre', 'content', $html$
@@ -53,7 +52,8 @@ $html$, '{"description": "Comment acheter une œuvre sur Art Éclat : choix, com
 <h2>2. Vous recevez nos coordonnées bancaires</h2>
 <p>Elles s'affichent immédiatement à l'écran et vous sont envoyées par e-mail, avec une facture proforma : bénéficiaire, IBAN, BIC, montant exact et une référence unique à indiquer dans le motif du virement.</p>
 <h2>3. Vous faites le virement depuis votre banque</h2>
-<p>Depuis votre application ou votre espace bancaire, ajoutez le bénéficiaire en recopiant exactement le nom du titulaire du compte indiqué lors du paiement. Votre banque vérifie automatiquement que ce nom correspond bien à l'IBAN : vous devez voir une confirmation de correspondance. Indiquez la référence de commande dans le motif.</p>
+<p>Le bénéficiaire peut être un gestionnaire mandaté par Art Éclat pour encaisser les paiements ; son nom peut donc différer de « Art Éclat ». Recopiez exactement le titulaire indiqué dans vos instructions. Votre banque vérifie que ce nom correspond à l'IBAN : si elle signale une non-correspondance, n'effectuez pas le virement et contactez-nous. Indiquez la référence de commande dans le motif.</p>
+<p>Les coordonnées de virement peuvent être modifiées. Si elles changent alors que votre commande attend un paiement, nous vous envoyons les nouvelles instructions par e-mail et mettons à jour votre page de commande. Utilisez toujours les coordonnées les plus récentes qui y sont indiquées.</p>
 <p><em>Astuce : choisissez le virement instantané. Depuis janvier 2025, il ne peut pas coûter plus cher qu'un virement classique, et votre paiement nous parvient en quelques secondes.</em></p>
 <h2>4. Nous confirmons la réception et préparons votre œuvre</h2>
 <p>Vous recevez un e-mail dès que votre paiement est enregistré, avec votre facture. L'œuvre est emballée avec soin et expédiée sous {{delai_expedition}}, assurée pendant le transport.</p>
@@ -63,16 +63,15 @@ $html$, '{"description": "Comment acheter une œuvre sur Art Éclat : choix, com
 <ul>
 <li>Aucune donnée de carte bancaire à saisir sur Internet.</li>
 <li>Pas de frais de notre part : le virement est le plus souvent gratuit depuis votre banque en ligne.</li>
-<li>Votre paiement va directement chez {{raison_sociale}}.</li>
+<li>Votre paiement est encaissé pour Art Éclat par le gestionnaire désigné dans vos instructions.</li>
 </ul>
 <h2>Vos droits restent les mêmes</h2>
 <p>Vous disposez de {{retractation_jours}} jours après réception pour changer d'avis, directement en ligne via le lien <a href="/renoncer-au-contrat">Renoncer au contrat ici</a>. Vous êtes alors remboursé par virement, frais de livraison inclus, dans les 14 jours. Les garanties légales de conformité et contre les vices cachés s'appliquent.</p>
 <h2>Votre sécurité</h2>
 <ul>
-<li>Nos coordonnées bancaires ne changent jamais. Elles sont toujours consultables dans votre espace client.</li>
-<li>Nous ne vous demanderons jamais par e-mail, SMS ou téléphone de payer sur un autre compte.</li>
-<li>Vous pouvez vérifier notre entreprise sur l'annuaire officiel des entreprises : SIRET {{siret}}. {{lien_annuaire}}</li>
-<li>Une question ? Écrivez-nous à {{email}} ou appelez le {{telephone}}.</li>
+<li>Utilisez toujours les dernières coordonnées affichées sur la page de votre commande ou dans notre dernier e-mail de mise à jour.</li>
+<li>Le titulaire du compte peut être un gestionnaire mandaté par Art Éclat pour encaisser les paiements.</li>
+<li>Une question ? Écrivez-nous à {{email}}.</li>
 </ul>
 <h2>Et si je ne fais pas le virement ?</h2>
 <p>Rien n'est prélevé. Nous vous envoyons un rappel, puis la réservation expire automatiquement après {{reservation_jours}} jours et l'œuvre est remise en vente. Vous pouvez aussi annuler vous-même depuis votre page de commande.</p>
@@ -116,12 +115,9 @@ $html$, '{"description": "Authenticité des œuvres Art Éclat : certificat num�
 -- ---------------------------------------------------------------------------
 ('mentions-legales', 'Mentions légales', 'legal', $html$
 <h2>Éditeur du site</h2>
-<p>Le site {{site}} est édité par {{raison_sociale}}, {{forme_juridique}} au capital de {{capital}}, immatriculée au {{rcs}}, SIRET {{siret}}, n° de TVA intracommunautaire {{tva_intra}}, dont le siège est situé {{adresse}}.</p>
-<p>Téléphone : {{telephone}}. E-mail : {{email}}.</p>
-<p>{{lien_annuaire}}</p>
-<h2>Directeur de la publication</h2>
-<p>{{directeur_publication}}</p>
-<h2>Propriété intellectuelle et crédits</h2>
+<p>Le site {{site}} est édité sous le nom commercial {{raison_sociale}}. Adresse : {{adresse}}.</p>
+<p>E-mail : {{email}}.</p>
+<h2>Propriété intellectuelle</h2>
 <p>Les œuvres présentées sur ce site restent la propriété de leurs auteurs. Leurs reproductions sont publiées avec l'accord des artistes, pour la seule présentation des œuvres à la vente. Toute reproduction, même partielle, des œuvres, photographies, textes et éléments graphiques du site est interdite sans autorisation écrite.</p>
 <h2>Données personnelles et cookies</h2>
 <p>Voir notre <a href="/legal/confidentialite">politique de confidentialité</a> et notre <a href="/legal/cookies">politique cookies</a>.</p>
@@ -129,7 +125,7 @@ $html$, '{"description": "Mentions légales du site Art Éclat : éditeur, direc
 
 ('cgv', 'Conditions générales de vente', 'legal', $html$
 <h2>1. Objet et champ d'application</h2>
-<p>Les présentes conditions générales de vente (CGV) régissent les ventes d'œuvres d'art conclues sur le site {{site}} entre {{raison_sociale}}, {{forme_juridique}} au capital de {{capital}}, {{rcs}}, SIRET {{siret}}, TVA {{tva_intra}}, {{adresse}}, téléphone {{telephone}}, e-mail {{email}} (le « Vendeur ») et toute personne physique agissant en qualité de consommateur (le « Client »). Elles s'appliquent à l'exclusion de toutes autres conditions. La version applicable est celle acceptée lors de la commande.</p>
+<p>Les présentes conditions générales de vente (CGV) régissent les ventes d'œuvres d'art conclues sur le site {{site}} entre Art Éclat, nom commercial du vendeur, dont l'adresse est {{adresse}} et l'e-mail de contact {{email}} (le « Vendeur »), et toute personne physique agissant en qualité de consommateur (le « Client »). Elles s'appliquent à l'exclusion de toutes autres conditions. La version applicable est celle acceptée lors de la commande.</p>
 <h2>2. Les œuvres</h2>
 <p>Le site présente des œuvres originales (pièces uniques) et des éditions d'art (tirages limités et numérotés). Les œuvres sont confiées au Vendeur par les artistes en dépôt-vente : le Vendeur les vend en son nom et en assure l'expédition. Il est l'unique interlocuteur du Client pour la commande, le paiement, la livraison, la rétractation et les garanties.</p>
 <p>Les caractéristiques essentielles de chaque œuvre (artiste, titre, technique, support, dimensions, pièce unique ou numéro d'exemplaire, encadrement) figurent sur sa fiche. Les photographies sont aussi fidèles que possible ; de légères différences de couleur peuvent subsister selon l'écran utilisé.</p>
@@ -138,7 +134,7 @@ $html$, '{"description": "Mentions légales du site Art Éclat : éditeur, direc
 <h2>4. Commande</h2>
 <p>Le Client sélectionne une ou plusieurs œuvres, renseigne ses coordonnées, vérifie le détail de sa commande et son prix total, peut corriger ses informations, puis accepte les présentes CGV et valide la commande en cliquant sur le bouton « Commander avec obligation de paiement ». La commande est confirmée sans délai à l'écran et par e-mail, avec une facture proforma au format PDF.</p>
 <h2>5. Paiement et réservation</h2>
-<p>Le paiement s'effectue par virement bancaire, sur le compte du Vendeur dont les coordonnées sont communiquées à l'écran, par e-mail et sur la facture proforma. Le paiement par carte bancaire n'est pas encore proposé.</p>
+<p>Le paiement s'effectue par virement bancaire sur le compte indiqué dans les instructions de commande. Ce compte peut être détenu par un gestionnaire mandaté par le Vendeur pour encaisser les sommes pour son compte ; le nom du bénéficiaire peut donc différer de « Art Éclat ». Les coordonnées sont communiquées à l'écran, par e-mail et sur la facture proforma. Elles peuvent être modifiées ; si elles changent avant le paiement, les nouvelles instructions sont envoyées par e-mail et affichées sur la page de commande. Le Client utilise les coordonnées les plus récentes. Le paiement par carte bancaire n'est pas encore proposé.</p>
 <p>Dès la commande, les œuvres commandées sont réservées au nom du Client pendant {{reservation_jours}} jours. À défaut de réception du paiement complet dans ce délai, et après un rappel, la commande est automatiquement annulée, sans frais, et les œuvres sont remises en vente. En cas de paiement partiel, la réservation est prolongée de quelques jours pour permettre le paiement du solde. Le Client peut annuler gratuitement une commande non payée depuis sa page de commande.</p>
 <p>La facture définitive est adressée par e-mail à réception du paiement complet. La propriété de l'œuvre est transférée au Client au paiement complet du prix.</p>
 <h2>6. Livraison</h2>
@@ -233,7 +229,7 @@ from (values
   ('Commande et paiement', 'J''ai oublié d''indiquer la référence de commande avec mon paiement.',
    '<p>Pas d''inquiétude : envoyez-nous votre numéro de commande à {{email}} et nous rapprochons votre paiement manuellement.</p>', 3),
   ('Commande et paiement', 'Ma banque m''indique que le nom du bénéficiaire ne correspond pas.',
-   '<p>N''envoyez pas le paiement et contactez-nous immédiatement au {{telephone}} ou à {{email}}. Le bénéficiaire exact est le titulaire du compte indiqué dans vos instructions de virement.</p>', 4),
+   '<p>Le compte peut être au nom d''un gestionnaire mandaté par Art Éclat pour encaisser les paiements. Vérifiez le nom du bénéficiaire et l''IBAN dans les instructions les plus récentes de votre commande. Si votre banque signale une non-correspondance, n''effectuez pas le virement et contactez-nous à {{email}}.</p>', 4),
   ('Commande et paiement', 'Puis-je annuler ma commande ?',
    '<p>Oui. Tant qu''elle n''est pas payée, vous l''annulez en deux clics depuis votre page de commande : vous n''avez rien à payer et l''œuvre est remise en vente. Après le paiement, vous pouvez exercer votre droit de rétractation.</p>', 5),
   ('Livraison', 'Quels sont les frais et délais de livraison ?',

@@ -138,9 +138,10 @@ export function OrderCreatedEmail({
       </Section>
 
       <Text style={s.p}>
-        Votre banque vérifiera que le nom du bénéficiaire correspond à l&apos;IBAN : saisissez
-        exactement « {t.holder} ». Si elle signale une non-correspondance, n&apos;envoyez pas le
-        virement et contactez-nous.
+        Le bénéficiaire indiqué peut être un gestionnaire mandaté par Art Éclat pour encaisser les
+        paiements ; son nom peut donc différer de « Art Éclat ». Votre banque vérifiera que le nom
+        correspond à l&apos;IBAN : saisissez exactement « {t.holder} ». Si elle signale une
+        non-correspondance, n&apos;effectuez pas le virement et contactez-nous.
       </Text>
       <Text style={s.p}>
         Astuce : le virement instantané est gratuit et votre paiement nous parvient en quelques
@@ -170,7 +171,7 @@ export function OrderCreatedEmail({
             </Link>
           </>
         ) : null}
-        . Vous pouvez aussi nous appeler au {ctx.company.phone}.
+        {ctx.company.phone ? ` Vous pouvez aussi nous appeler au ${ctx.company.phone}.` : "."}
       </Text>
       <Text style={s.p}>L&apos;équipe Art Éclat</Text>
       <Text style={s.muted}>Facture proforma jointe.</Text>

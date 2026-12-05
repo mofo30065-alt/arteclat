@@ -66,8 +66,8 @@ export default async function CheckoutLayout({ children }: LayoutProps<"/">) {
       </main>
       <footer className="border-t border-border bg-bg-alt">
         <p className="mx-auto max-w-[1200px] px-4 py-6 text-center text-[13px] text-text-muted sm:px-8">
-          Une question avant de commander ? {s.company.email} · {s.company.phone} ·{" "}
-          {s.company.response_hours}
+          Une question avant de commander ?{" "}
+          {[s.company.email, s.company.phone, s.company.response_hours].filter(Boolean).join(" · ")}
         </p>
       </footer>
       {/* Choix fait sur le site : appliqué ici aussi (pas de bandeau dans le tunnel). */}

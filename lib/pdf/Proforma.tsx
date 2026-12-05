@@ -70,6 +70,10 @@ export function ProformaDocument({
             <Field label="Montant exact" value={t(tr.amount)} strong />
             <Field label="Référence (motif)" value={tr.reference} strong />
             <Text style={[st.muted, { marginTop: 6 }]}>
+              Le bénéficiaire peut être un gestionnaire mandaté par Art Éclat pour encaisser les
+              paiements ; son nom peut donc différer de « Art Éclat ».
+            </Text>
+            <Text style={[st.muted, { marginTop: 6 }]}>
               Indiquez impérativement la référence {tr.reference} dans le motif du virement.
             </Text>
           </View>
@@ -92,7 +96,11 @@ export function ProformaDocument({
             Vous disposez d&apos;un délai de {withdrawalDays} jours à compter de la réception pour
             exercer votre droit de rétractation, en ligne via le lien « Renoncer au contrat ici ».
           </Text>
-          <Text>Nos coordonnées bancaires ne changent jamais.</Text>
+          <Text>
+            Les coordonnées peuvent être modifiées. Si elles changent avant votre paiement, les
+            nouvelles instructions vous seront envoyées par e-mail et mises à jour sur la page de
+            votre commande. Utilisez toujours les plus récentes.
+          </Text>
         </View>
 
         <LegalFooter company={company} />

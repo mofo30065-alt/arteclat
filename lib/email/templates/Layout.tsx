@@ -89,8 +89,11 @@ export function EmailLayout({
           <Hr style={{ borderColor: colors.border, margin: "28px 0 18px" }} />
           <Section>
             <Text style={s.muted}>
-              🔒 Nos coordonnées bancaires ne changent jamais. Nous ne vous demanderons jamais, par
-              e-mail, SMS ou téléphone, de payer sur un autre compte.
+              Le bénéficiaire peut être un gestionnaire mandaté par Art Éclat pour encaisser les
+              paiements. Les coordonnées peuvent évoluer : si elles changent pendant qu&apos;un
+              virement est attendu, nous vous enverrons un e-mail avec les nouvelles instructions.
+              Avant de payer, vérifiez toujours les coordonnées les plus récentes sur la page de
+              votre commande.
             </Text>
             {ctx.withdrawalHref && (
               <Text style={s.muted}>
@@ -103,9 +106,19 @@ export function EmailLayout({
               </Text>
             )}
             <Text style={{ ...s.muted, margin: 0 }}>
-              {ctx.company.legalName} · {ctx.company.address} · SIRET {ctx.company.siret}
-              <br />
-              {ctx.company.email} · {ctx.company.phone}
+              {[
+                ctx.company.legalName,
+                ctx.company.address,
+                ctx.company.siret ? `SIRET ${ctx.company.siret}` : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              {[ctx.company.email, ctx.company.phone].filter(Boolean).length > 0 && (
+                <>
+                  <br />
+                  {[ctx.company.email, ctx.company.phone].filter(Boolean).join(" · ")}
+                </>
+              )}
             </Text>
           </Section>
         </Container>

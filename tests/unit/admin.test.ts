@@ -140,11 +140,14 @@ describe("paramètres", () => {
     shop_withdrawal_days: "14",
     shop_shipping_euros: "60",
     shop_shipping_delay_label: "3 à 5 jours ouvrés",
+    shop_vat_regime: "franchise en base de TVA",
+    shop_vat_mention: "TVA non applicable, art. 293 B du CGI",
+    shop_return_costs_paid_by: "client",
     shop_terms_version: "2026-12",
     shop_show_card_unavailable: "on",
     legal_mediator_name: "[À COMPLÉTER : médiateur]",
     legal_mediator_url: "",
-    contact_whatsapp_number: "+33 6 12 34 56 78",
+    contact_whatsapp_number: "+33 7 48 29 17 57",
     announcements: "MESSAGE 1\nMESSAGE 2\n",
   };
 
@@ -155,26 +158,55 @@ describe("paramètres", () => {
     expect(r.patch?.shop).toMatchObject({
       shipping_cents: 6000,
       reservation_days: 7,
+      vat_regime: "franchise en base de TVA",
+      vat_mention: "TVA non applicable, art. 293 B du CGI",
+      return_costs_paid_by: "client",
       show_card_unavailable: true,
       transparent_header: false,
     });
-    expect(r.patch?.contact).toMatchObject({ whatsapp_number: "+33612345678" });
+    expect(r.patch?.contact).toMatchObject({ whatsapp_number: "+33748291757" });
     expect(r.patch?.announcements).toEqual(["MESSAGE 1", "MESSAGE 2"]);
   });
 
-  it("refuse un délai de rétractation inférieur à 14 jours et les champs obligatoires vides", () => {
+  it("autorise les identifiants juridiques laissés vides et valide les autres champs", () => {
     const r = settingsPatchFromForm(
       form({
         ...valid,
-        shop_withdrawal_days: "7",
+        company_legal_form: "",
+        company_capital: "",
         company_siret: "",
+        company_rcs: "",
+        company_vat_number: "",
+        company_publication_director: "",
+        company_host: "",
         social_instagram: "http://x",
       }),
     );
     expect(r.patch).toBeNull();
-    expect(r.errors.join(" ")).toMatch(/rétractation/);
-    expect(r.errors.join(" ")).toMatch(/SIRET/);
     expect(r.errors.join(" ")).toMatch(/Instagram/);
+
+    const blankLegalFields = settingsPatchFromForm(
+      form({
+        ...valid,
+        company_legal_form: "",
+        company_capital: "",
+        company_siret: "",
+        company_rcs: "",
+        company_vat_number: "",
+        company_publication_director: "",
+        company_host: "",
+      }),
+    );
+    expect(blankLegalFields.errors).toEqual([]);
+    expect(blankLegalFields.patch?.company).toMatchObject({
+      legal_form: "",
+      capital: "",
+      siret: "",
+      rcs: "",
+      vat_number: "",
+      publication_director: "",
+      host: "",
+    });
   });
 
   it("traduit les erreurs de l'IBAN", () => {

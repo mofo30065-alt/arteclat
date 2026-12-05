@@ -74,7 +74,6 @@ export default async function AdminSettingsPage() {
                 name={`company_${key}`}
                 form="reglages"
                 defaultValue={s(company[key])}
-                required
                 className={key === "address" || key === "host" ? "md:col-span-2" : ""}
               />
             ))}
@@ -207,7 +206,7 @@ export default async function AdminSettingsPage() {
               form="reglages"
               type="tel"
               defaultValue={s(contact.whatsapp_number)}
-              placeholder="+33 6 12 34 56 78"
+              placeholder="+33 7 48 29 17 57"
               hint="Vide : le bouton WhatsApp est masqué."
             />
             <TextInput

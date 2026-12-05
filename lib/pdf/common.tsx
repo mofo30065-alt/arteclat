@@ -63,22 +63,27 @@ export function PartiesHeader({
   company: PdfCompany;
   logo: PdfImage | null;
 }) {
+  const legalDetails = [
+    company.legalForm ? `Forme juridique : ${company.legalForm}` : "",
+    company.capital ? `Capital : ${company.capital}` : "",
+    company.address,
+    [company.siret ? `SIRET ${company.siret}` : "", company.rcs ? `RCS ${company.rcs}` : ""]
+      .filter(Boolean)
+      .join(" · "),
+    company.vatNumber ? `TVA ${company.vatNumber}` : "",
+    [company.email, company.phone].filter(Boolean).join(" · "),
+  ].filter(Boolean);
+
   return (
     <View style={[st.row, { justifyContent: "space-between" }]}>
       <View style={{ width: "50%" }}>
         {logo && <PdfImg src={logo} style={{ width: 120, marginBottom: 8 }} />}
         <Text style={st.bold}>{company.legalName}</Text>
-        <Text style={st.muted}>
-          {company.legalForm} · capital {company.capital}
-        </Text>
-        <Text style={st.muted}>{company.address}</Text>
-        <Text style={st.muted}>
-          SIRET {company.siret} · {company.rcs}
-        </Text>
-        <Text style={st.muted}>TVA {company.vatNumber}</Text>
-        <Text style={st.muted}>
-          {company.email} · {company.phone}
-        </Text>
+        {legalDetails.map((detail) => (
+          <Text key={detail} style={st.muted}>
+            {detail}
+          </Text>
+        ))}
       </View>
       <View style={{ width: "42%" }}>
         <Text style={st.h}>Client</Text>
@@ -158,8 +163,13 @@ export function LinesTable({
 export function LegalFooter({ company }: { company: PdfCompany }) {
   return (
     <Text style={st.footer} fixed>
-      {company.legalName} · {company.legalForm} au capital de {company.capital} · {company.address}{" "}
-      · SIRET {company.siret} · {company.rcs} · TVA {company.vatNumber}
+      {company.legalName}
+      {company.legalForm && <> · {company.legalForm}</>}
+      {company.capital && <> · capital {company.capital}</>}
+      {company.address && <> · {company.address}</>}
+      {company.siret && <> · SIRET {company.siret}</>}
+      {company.rcs && <> · {company.rcs}</>}
+      {company.vatNumber && <> · TVA {company.vatNumber}</>}
     </Text>
   );
 }

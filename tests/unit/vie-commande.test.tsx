@@ -13,11 +13,13 @@ vi.hoisted(() => {
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??= "cle-publique-de-test";
 });
 import {
+  BankUpdatedEmail,
   LastDayEmail,
   PaymentReminderEmail,
   RefundEmail,
   WithdrawalAckEmail,
 } from "@/lib/email/templates/Lifecycle";
+import { OrderCreatedEmail } from "@/lib/email/templates/OrderCreated";
 import { CertificateDocument } from "@/lib/pdf/Certificate";
 import { InvoiceDocument } from "@/lib/pdf/Invoice";
 import { formatDateTime, maskIban } from "@/lib/order/transfer";
@@ -31,25 +33,25 @@ const bank = {
 };
 
 const company = {
-  legalName: "ART ECLAT SAS",
-  legalForm: "SAS",
-  capital: "[À COMPLÉTER]",
-  address: "[À COMPLÉTER : adresse]",
-  siret: "[À COMPLÉTER]",
-  rcs: "[À COMPLÉTER]",
-  vatNumber: "[À COMPLÉTER]",
+  legalName: "Art Éclat",
+  legalForm: "",
+  capital: "",
+  address: "59 Quai Saint Vincent, 96001 Lyon",
+  siret: "",
+  rcs: "",
+  vatNumber: "",
   email: "contact@example.com",
-  phone: "[À COMPLÉTER]",
+  phone: "",
 };
 
 const ctx = {
   siteUrl: "https://art-eclat.example",
   company: {
-    legalName: "ART ECLAT SAS",
-    address: "[À COMPLÉTER : adresse]",
+    legalName: "Art Éclat",
+    address: "59 Quai Saint Vincent, 96001 Lyon",
     email: "contact@example.com",
-    phone: "[À COMPLÉTER : téléphone]",
-    siret: "[À COMPLÉTER : SIRET]",
+    phone: "",
+    siret: "",
   },
   whatsappHref: null,
 };
@@ -173,6 +175,10 @@ describe("documents PDF", () => {
     );
     const text = pdfText(pdf);
     contains(text, "FACTURE N° FA-000007");
+    contains(text, "Art Éclat");
+    contains(text, "59 Quai Saint Vincent, 96001 Lyon");
+    expect(text).not.toContain("[À COMPLÉTER");
+    expect(text).not.toContain("SIRET");
     contains(text, "5 décembre 2026");
     contains(text, "exemplaire n° 12/50");
     contains(text, "Référence MF-042");
@@ -236,7 +242,37 @@ describe("e-mails de la vie de la commande", () => {
         expect(html).toContain(plain(value));
       }
       expect(html).toContain(common.orderUrl);
+      expect(html).not.toContain("[À COMPLÉTER");
+      expect(html).not.toContain("SIRET");
+      expect(html).not.toContain("appelez-nous au");
     }
+  });
+
+  it("explique le titulaire gestionnaire et les nouvelles coordonnées dans les e-mails", async () => {
+    const managerOrder = orderView(
+      {
+        ...base,
+        status: "pending_payment",
+        amount_received_cents: 0,
+        invoice_number: null,
+        paid_at: null,
+      },
+      items,
+      { ...bank, account_holder: "Camille Martin" },
+    );
+    const created = plain(
+      await render(
+        <OrderCreatedEmail o={managerOrder} {...common} shippingDelay="3 à 5 jours ouvrés" />,
+      ),
+    );
+    const updated = plain(await render(<BankUpdatedEmail o={managerOrder} {...common} />));
+
+    for (const html of [created, updated]) {
+      expect(html).toContain("gestionnaire mandaté par Art Éclat");
+      expect(html).toContain("Camille Martin");
+    }
+    expect(updated).toContain("coordonnées de virement");
+    expect(updated).toContain("contactez-nous pour confirmer sa réception");
   });
 
   it("l'accusé de réception de rétractation est horodaté et reprend la déclaration", async () => {

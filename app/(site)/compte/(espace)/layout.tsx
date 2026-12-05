@@ -19,7 +19,7 @@ const NAV = [
   { href: "/favoris", label: "Mes favoris" },
   { href: "/compte/artistes", label: "Artistes suivis" },
   { href: "/compte/informations", label: "Mes informations" },
-  { href: "/compte/coordonnees-bancaires", label: "Coordonnées bancaires d'Art Éclat" },
+  { href: "/compte/coordonnees-bancaires", label: "Coordonnées de virement" },
 ] as const;
 
 /** Espace client (spec 15) : réservé au client connecté. */

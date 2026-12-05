@@ -32,7 +32,7 @@ export function HowItWorks({
     ],
     [
       "Vous faites le virement depuis votre banque",
-      `Ajoutez le bénéficiaire « ${holder} » : votre banque vérifie que ce nom correspond à l'IBAN. Astuce : le virement instantané est gratuit et nous parvient en quelques secondes.`,
+      `Le bénéficiaire peut être un gestionnaire mandaté par Art Éclat pour encaisser les paiements. Recopiez exactement « ${holder} » : votre banque vérifiera la correspondance avec l'IBAN. Astuce : le virement instantané est gratuit et nous parvient en quelques secondes.`,
     ],
     [
       "Nous confirmons la réception et préparons votre œuvre",
@@ -102,9 +102,10 @@ export function HowItWorks({
               pour changer d&apos;avis, en ligne via « Renoncer au contrat ici ».
             </p>
             <p>
-              <strong>Votre sécurité :</strong> nos coordonnées bancaires ne changent jamais. Nous
-              ne vous demanderons jamais, par e-mail, SMS ou téléphone, de payer sur un autre
-              compte.
+              <strong>Votre sécurité :</strong> les coordonnées peuvent être modifiées. Si elles
+              changent avant votre paiement, nous vous enverrons les nouvelles instructions par
+              e-mail et mettrons à jour votre page de commande. Utilisez toujours les coordonnées
+              les plus récentes.
             </p>
             {cardSoon && (
               <p className="text-text-muted">

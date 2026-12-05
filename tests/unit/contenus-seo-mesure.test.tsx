@@ -71,10 +71,10 @@ describe("fillTokens", () => {
     expect(html).toMatch(/60\s€/u);
   });
 
-  it("garde visibles les valeurs à compléter et les repères inconnus", () => {
+  it("n'affiche pas les informations volontairement laissées vides et garde les repères inconnus", () => {
     const html = fillTokens("<p>{{siret}} {{hebergeur}} {{inconnu}}</p>", settings(), "");
-    expect(html).toContain("[À COMPLÉTER");
-    expect(html).toContain("hébergeur");
+    expect(html).not.toContain("[À COMPLÉTER");
+    expect(html).not.toContain("hébergeur");
     expect(html).toContain("{{inconnu}}");
   });
 
@@ -82,6 +82,26 @@ describe("fillTokens", () => {
     const s = settings();
     s.shop.return_costs_paid_by = "client";
     expect(fillTokens("{{frais_retour}}", s, "")).toContain("à la charge du Client");
+  });
+
+  it("affiche la mention de TVA définie sans compléter d'autres données d'entreprise", () => {
+    const s = settings({
+      legal_name: "Art Éclat",
+      legal_form: "",
+      capital: "",
+      siret: "",
+      rcs: "",
+      vat_number: "",
+      address: "59 Quai Saint Vincent, 96001 Lyon",
+      phone: "",
+    });
+    s.shop.vat_mention = "TVA non applicable, art. 293 B du CGI";
+    expect(fillTokens("{{raison_sociale}}", s, "")).toBe("Art Éclat");
+    for (const token of ["forme_juridique", "capital", "siret", "rcs", "tva_intra", "telephone"]) {
+      expect(fillTokens(`{{${token}}}`, s, "")).toBe("");
+    }
+    expect(fillTokens("{{adresse}}", s, "")).toBe("59 Quai Saint Vincent, 96001 Lyon");
+    expect(fillTokens("{{mention_tva}}", s, "")).toBe("TVA non applicable, art. 293 B du CGI");
   });
 
   it("lien vers la fiche officielle seulement avec un vrai SIRET", () => {
@@ -173,6 +193,7 @@ describe("JSON-LD", () => {
   it("Organization : aucune valeur à compléter publiée", () => {
     const org = organizationJsonLd(settings(), "https://art-eclat.fr");
     expect(JSON.stringify(org)).not.toContain("COMPLÉTER");
+    expect(org).not.toHaveProperty("legalName");
     expect(org.identifier).toBeUndefined();
     const real = organizationJsonLd(
       settings({ siret: "12345678900012", email: "bonjour@art-eclat.fr" }),

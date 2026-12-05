@@ -35,6 +35,12 @@ describe("whatsappHref", () => {
       whatsappHref({ whatsapp_number: "+33 6 12 34 56 78", whatsapp_default_message: "Bonjour !" }),
     ).toBe("https://wa.me/33612345678?text=Bonjour%20!");
   });
+
+  it("utilise le numéro de démonstration français au format international", () => {
+    expect(
+      whatsappHref({ whatsapp_number: "+33 7 48 29 17 57", whatsapp_default_message: null }),
+    ).toBe("https://wa.me/33748291757");
+  });
 });
 
 describe("consentement aux cookies", () => {

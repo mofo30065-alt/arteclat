@@ -17,6 +17,8 @@ export type ContentSettings = PublicSettings & {
 };
 
 const TODO = (what: string) => `[À COMPLÉTER : ${what}]`;
+const provided = (value: string | null | undefined) =>
+  value && !value.startsWith("[À COMPLÉTER") ? value : "";
 
 export function escapeHtml(s: string): string {
   return s
@@ -54,18 +56,18 @@ export function contentTokens(s: ContentSettings, siteUrl: string): Record<strin
         ? "Les frais de retour de l'œuvre sont pris en charge par Art Éclat."
         : TODO("frais de retour à la charge du client ou d'Art Éclat");
   return {
-    raison_sociale: c.legal_name,
-    forme_juridique: c.legal_form || TODO("forme juridique"),
-    capital: c.capital || TODO("capital social"),
-    adresse: c.address || TODO("adresse du siège"),
-    siret: c.siret || TODO("SIRET"),
-    rcs: c.rcs || TODO("RCS"),
-    tva_intra: c.vat_number || TODO("n° TVA intracommunautaire"),
-    telephone: c.phone,
-    email: c.email,
-    horaires: c.response_hours,
-    directeur_publication: c.publication_director || TODO("directeur de la publication"),
-    hebergeur: c.host || TODO("hébergeur, adresse et téléphone"),
+    raison_sociale: provided(c.legal_name),
+    forme_juridique: provided(c.legal_form),
+    capital: provided(c.capital),
+    adresse: provided(c.address),
+    siret: provided(c.siret),
+    rcs: provided(c.rcs),
+    tva_intra: provided(c.vat_number),
+    telephone: provided(c.phone),
+    email: provided(c.email),
+    horaires: provided(c.response_hours),
+    directeur_publication: provided(c.publication_director),
+    hebergeur: provided(c.host),
     mediateur: s.legal?.mediator_name || TODO("médiateur de la consommation"),
     mediateur_site: s.legal?.mediator_url || TODO("site du médiateur"),
     reservation_jours: String(s.shop.reservation_days),

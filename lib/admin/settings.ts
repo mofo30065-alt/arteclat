@@ -6,7 +6,7 @@ import { reader } from "./form";
 
 export type SettingsPatch = Record<string, unknown>;
 
-/** Champs de l'identité de la société : obligatoires (utilisés dans les PDF et e-mails). */
+/** Champs d'identité de la société, éventuellement inconnus ou non communiqués. */
 export const COMPANY_FIELDS = [
   ["legal_name", "Raison sociale"],
   ["legal_form", "Forme juridique"],
@@ -32,12 +32,8 @@ export function settingsPatchFromForm(
   const errors: string[] = [];
 
   const company: Record<string, string> = {};
-  for (const [key, label] of COMPANY_FIELDS) {
+  for (const [key] of COMPANY_FIELDS) {
     const v = f.str(`company_${key}`);
-    if (!v)
-      errors.push(
-        `${label} : champ obligatoire (gardez le texte « [À COMPLÉTER : …] » s'il n'est pas encore connu).`,
-      );
     company[key] = v;
   }
   if (

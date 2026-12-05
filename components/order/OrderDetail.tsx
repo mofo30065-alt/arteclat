@@ -194,10 +194,10 @@ export async function OrderDetail({
 
           <div className="grid gap-4 md:grid-cols-3">
             <Box title="Vérification du bénéficiaire" icon={<IconInfo size={20} />}>
-              Depuis le 9 octobre 2025, votre banque vérifie que le nom du bénéficiaire correspond
-              bien à l&apos;IBAN avant chaque virement. Saisissez exactement « {t.holder} » : votre
-              banque doit confirmer la correspondance. Si elle vous signale une non-correspondance,
-              n&apos;envoyez pas le virement et contactez-nous.
+              Le bénéficiaire peut être un gestionnaire mandaté par Art Éclat pour encaisser les
+              paiements ; son nom peut donc différer de « Art Éclat ». Recopiez exactement «{" "}
+              {t.holder} ». Votre banque vérifiera que ce nom correspond à l&apos;IBAN. Si elle
+              signale une non-correspondance, n&apos;effectuez pas le virement et contactez-nous.
             </Box>
             <Box title="Conseil" icon={<IconInfo size={20} />}>
               Choisissez le virement instantané : il est gratuit depuis janvier 2025 et votre
@@ -205,10 +205,9 @@ export async function OrderDetail({
               virement classique met en général 1 à 3 jours ouvrés.
             </Box>
             <Box title="Votre sécurité" icon={<IconShield size={20} />}>
-              Nos coordonnées bancaires ne changent jamais. Nous ne vous demanderons jamais, par
-              e-mail, SMS ou téléphone, de payer sur un autre compte. En cas de doute, vérifiez-les
-              dans votre espace client
-              {s.company.phone ? ` ou appelez-nous au ${s.company.phone}` : ""}.
+              Les coordonnées de virement peuvent être modifiées. Si elles changent alors que votre
+              commande attend un paiement, nous vous enverrons un e-mail et mettrons cette page à
+              jour. Utilisez toujours les coordonnées les plus récentes affichées ici.
             </Box>
           </div>
 

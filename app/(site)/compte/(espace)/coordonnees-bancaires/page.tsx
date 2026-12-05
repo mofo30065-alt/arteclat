@@ -1,19 +1,23 @@
 import { getPublicSettings } from "@/lib/site/data";
 import { groupIban } from "@/lib/order/transfer";
 
-/** Rappel permanent des coordonnées bancaires officielles (spec 13.5, 15) : anti-fraude. */
+/** Coordonnées actuelles à utiliser pour les virements des commandes. */
 export default async function BankDetailsPage() {
   const s = await getPublicSettings();
   const b = s.bank;
   return (
     <div className="max-w-2xl space-y-6">
       <h1 className="font-heading text-[24px] uppercase tracking-[0.06em]">
-        Coordonnées bancaires d&apos;Art Éclat
+        Coordonnées de virement
       </h1>
       <p className="text-[16px]">
-        Voici nos seules coordonnées bancaires. <strong>Elles ne changent jamais</strong> : nous ne
-        vous demanderons jamais, par e-mail, SMS ou téléphone, de payer sur un autre compte. En cas
-        de doute sur un message, comparez avec cette page ou appelez-nous au {s.company.phone}.
+        Le bénéficiaire peut être un gestionnaire mandaté par Art Éclat pour encaisser les paiements
+        ; son nom peut donc différer de « Art Éclat ». Les coordonnées de virement peuvent être
+        modifiées. Si elles changent alors qu&apos;une commande attend un paiement, le client reçoit
+        les nouvelles instructions par e-mail et sa page de commande est mise à jour. Avant de
+        payer, utilisez les coordonnées les plus récentes indiquées dans votre commande. Si votre
+        banque signale une non-correspondance entre le bénéficiaire et l&apos;IBAN, n&apos;effectuez
+        pas le virement et contactez-nous.
       </p>
       {b.is_demo && (
         <p

@@ -90,6 +90,7 @@ export default async function AdminBankPage() {
               form="banque"
               required
               defaultValue={String(bank.is_demo === true ? "" : (bank.account_holder ?? ""))}
+              hint="Saisissez le nom exact du titulaire du compte. Il peut s'agir d'un gestionnaire mandaté ; ce nom sera affiché aux clients."
               className="md:col-span-2"
             />
             <TextInput

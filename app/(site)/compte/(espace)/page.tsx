@@ -34,7 +34,7 @@ export default async function AccountHome() {
           {[
             ["/compte/commandes", "Toutes mes commandes"],
             ["/compte/collection", "Ma collection et mes certificats"],
-            ["/compte/coordonnees-bancaires", "Nos coordonnées bancaires officielles"],
+            ["/compte/coordonnees-bancaires", "Coordonnées de virement"],
           ].map(([href, label]) => (
             <li key={href}>
               <Link

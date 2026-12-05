@@ -72,7 +72,7 @@ function Help({ ctx }: { ctx: EmailContext }) {
             </Link>
           </>
         ) : null}
-        . Vous pouvez aussi nous appeler au {ctx.company.phone}.
+        {ctx.company.phone ? ` Vous pouvez aussi nous appeler au ${ctx.company.phone}.` : "."}
       </Text>
       <Text style={s.p}>L&apos;équipe Art Éclat</Text>
     </>
@@ -333,14 +333,16 @@ export function BankUpdatedEmail({ o, ctx, orderUrl }: Common) {
       <Demo o={o} />
       <Text style={s.p}>Bonjour {o.firstName},</Text>
       <Text style={s.p}>
-        Les coordonnées bancaires d&apos;Art Éclat ont été mises à jour. Si vous n&apos;avez pas
-        encore effectué votre virement pour la commande {o.number}, utilisez désormais celles-ci :
+        Les coordonnées de virement de la commande {o.number} ont été mises à jour. Le bénéficiaire
+        peut être un gestionnaire mandaté par Art Éclat pour encaisser les paiements ; son nom peut
+        donc différer de « Art Éclat ». Si vous n&apos;avez pas encore effectué le virement,
+        utilisez les instructions ci-dessous :
       </Text>
       <TransferTable o={o} />
       <Text style={s.p}>
         <strong>Par prudence, vérifiez-les sur la page de votre commande</strong>, sur notre site,
-        avant de payer, ou appelez-nous au {ctx.company.phone}. Si vous avez déjà payé, ignorez ce
-        message.
+        avant de payer. Si vous avez déjà effectué le virement, n&apos;en faites pas un second :
+        contactez-nous pour confirmer sa réception.
       </Text>
       <Button href={orderUrl}>Vérifier sur la page de ma commande</Button>
       <Help ctx={ctx} />

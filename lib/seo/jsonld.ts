@@ -15,8 +15,7 @@ export function organizationJsonLd(s: PublicSettings, siteUrl: string) {
     "@type": "Organization",
     "@id": `${base}/#organisation`,
     name: "Art Éclat",
-    // Raison sociale, SIRET, adresse : seulement une fois renseignés (pas de valeur fictive).
-    legalName: isSet(c.legal_name) ? c.legal_name : undefined,
+    // Les identifiants juridiques ne sont publiés que lorsqu'ils sont réellement renseignés.
     url: `${base}/`,
     logo: `${base}/brand/png/logo-vertical-noir-2000.png`,
     email: isSet(c.email) ? c.email : undefined,
