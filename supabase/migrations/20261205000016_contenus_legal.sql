@@ -121,14 +121,11 @@ $html$, '{"description": "Authenticité des œuvres Art Éclat : certificat num�
 <p>{{lien_annuaire}}</p>
 <h2>Directeur de la publication</h2>
 <p>{{directeur_publication}}</p>
-<h2>Hébergement</h2>
-<p>Site : {{hebergeur}}</p>
-<p>Base de données, comptes clients et fichiers : Supabase Inc. ; données stockées dans l'Union européenne (région de Paris).</p>
 <h2>Propriété intellectuelle et crédits</h2>
 <p>Les œuvres présentées sur ce site restent la propriété de leurs auteurs. Leurs reproductions sont publiées avec l'accord des artistes, pour la seule présentation des œuvres à la vente. Toute reproduction, même partielle, des œuvres, photographies, textes et éléments graphiques du site est interdite sans autorisation écrite.</p>
 <h2>Données personnelles et cookies</h2>
 <p>Voir notre <a href="/legal/confidentialite">politique de confidentialité</a> et notre <a href="/legal/cookies">politique cookies</a>.</p>
-$html$, '{"description": "Mentions légales du site Art Éclat : éditeur, directeur de la publication, hébergeur, propriété intellectuelle."}'),
+$html$, '{"description": "Mentions légales du site Art Éclat : éditeur, directeur de la publication, propriété intellectuelle."}'),
 
 ('cgv', 'Conditions générales de vente', 'legal', $html$
 <h2>1. Objet et champ d'application</h2>
@@ -197,8 +194,6 @@ $html$, '{"description": "Conditions générales de vente d''Art Éclat : prix, 
 <li>Pages vues (mesure interne) : 13 mois.</li>
 <li>Choix concernant les cookies : 6 mois.</li>
 </ul>
-<h2>Destinataires</h2>
-<p>Vos données sont destinées à {{raison_sociale}} et à ses prestataires, qui les traitent pour son compte : hébergement du site ({{hebergeur}}), base de données et comptes (Supabase, données stockées dans l'Union européenne), envoi des e-mails (Resend), protection contre les robots (Cloudflare Turnstile), transporteurs pour la livraison, et, avec votre accord, Google (mesure d'audience et publicité). Elles ne sont jamais vendues.</p>
 <h2>Transferts hors de l'Union européenne</h2>
 <p>Certains prestataires (envoi des e-mails, hébergement du site, Google) peuvent traiter des données aux États-Unis. Ces transferts sont encadrés par le cadre de protection des données UE–États-Unis ou par les clauses contractuelles types de la Commission européenne.</p>
 <h2>Vos droits</h2>
