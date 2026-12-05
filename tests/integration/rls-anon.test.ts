@@ -80,6 +80,20 @@ describe.skipIf(!url || !key)("RLS : visiteur anonyme", () => {
         p_received_on: "2026-12-04",
       },
     ],
+    // Phase 9 : fonctions du back-office.
+    ["admin_visit_stats", { p_days: 30 }],
+    ["admin_customers", { p_limit: 10 }],
+    ["admin_mark_artwork_sold", { p_artwork_id: "00000000-0000-0000-0000-000000000000" }],
+    ["admin_release_artwork", { p_artwork_id: "00000000-0000-0000-0000-000000000000" }],
+    [
+      "confirm_statement_payment",
+      {
+        p_order_id: "00000000-0000-0000-0000-000000000000",
+        p_amount_cents: 1,
+        p_received_on: "2026-12-04",
+        p_line_key: "x".repeat(64),
+      },
+    ],
   ] as const)("ne peut pas appeler %s", async (fn, args) => {
     // @ts-expect-error -- appel volontairement non typé pour tester le refus
     const { error } = await anon.rpc(fn, args);

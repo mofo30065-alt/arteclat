@@ -322,8 +322,50 @@ La lecture automatique du carrousel passe de 4 s (spec 6.3) à 2,5 s. La transit
 - Il y a un certificat d'authenticité par œuvre. Il est édité par Art Éclat au nom de l'artiste (dépôt-vente, D24), disponible une fois la commande payée, et n'est plus proposé après un remboursement.
 - Son numéro est celui de l'œuvre s'il existe, sinon `numéro de commande-n° de ligne`.
 
-### D63. Demande d'avis
-L'e-mail 7 part 7 jours après la date de livraison saisie par l'administrateur. Il invite à répondre directement à l'e-mail. Il n'y a pas encore de formulaire d'avis en ligne, et aucun avis n'est publié sans action de la galerie (pas de faux avis).
+### D63. Livraison
+L'administrateur saisit la date de livraison : elle fait courir le délai de rétractation. Aucune demande d'avis n'est envoyée (D65).
 
 ### D64. Tests de la phase 8
 Les tests d'intégration simulent l'avancée de l'horloge sur la seule commande de test, en reculant ses dates, pour ne toucher à aucune autre commande de la base. Ils rendent ensuite le compteur de factures à sa valeur de départ : les numéros des vraies factures restent continus.
+## 2026-12-05 — Phase 9 : back-office
+
+### D65. Pas d'avis clients (décision du propriétaire)
+Aucune section d'avis sur le site, aucun e-mail de demande d'avis après livraison, aucun module d'avis dans l'admin. La section « reviews » de l'accueil est désactivée et n'est plus proposée. La table `reviews` est gardée vide en base (choix du propriétaire : rien n'est supprimé).
+
+### D66. Format automatique d'une œuvre
+Quand l'admin ne choisit pas le format, il est déduit du plus grand côté : moins de 50 cm petit, moins de 90 cm moyen, moins de 130 cm grand, au-delà très grand. L'orientation est « carré » à 3 % près. Ces seuils correspondent aux œuvres importées.
+
+### D67. Journal des modifications automatique
+Toute écriture de l'admin sur les œuvres, formats, artistes, collections, sections d'accueil, menus, pages, FAQ et cartes cadeaux est inscrite dans `audit_log` par un déclencheur en base, avec seulement les champs modifiés (avant / après). Les paramètres, l'IBAN et les actions sur les commandes y étaient déjà. Le journal est en lecture seule dans l'admin.
+
+### D68. Versions des pages
+Chaque enregistrement d'une page garde la version précédente (`page_versions`). L'admin peut rétablir une ancienne version ; la version courante est alors elle-même conservée.
+
+### D69. Création d'un artiste
+Créer un artiste peut créer en même temps sa collection « artiste » (règle : toutes ses œuvres). Une collection manuelle reçoit les œuvres dans l'ordre saisi (une adresse de fiche ou un identifiant par ligne).
+
+### D70. Mesure d'audience : collecte et conservation
+La collecte prévue en D1 est branchée : chaque page publique envoie un signal à `/api/vue`, sans cookie ni stockage dans le navigateur. Ne sont pas comptés : les robots, l'administration, l'espace client, les pages de commande (numéros et jetons) et les visites de l'administrateur. Les pages vues brutes sont effacées après 13 mois par une tâche quotidienne dans Supabase ; aucun agrégat n'est gardé au-delà (option la plus simple). Un visiteur est compté une fois par jour, car l'empreinte change chaque jour.
+
+### D71. Import du relevé bancaire
+L'admin dépose l'export CSV de sa banque (séparateur « ; », « , » ou tabulation ; UTF-8 ou Windows-1252 ; montants et dates à la française). Seuls les crédits sont lus. Pour chaque virement, le site propose une commande en attente :
+- d'abord par la référence de paiement trouvée dans le libellé, même écrite avec des espaces ou des tirets ;
+- sinon par le montant exact restant dû, si une seule commande correspond (à vérifier).
+
+Rien n'est validé automatiquement : chaque paiement est confirmé d'un clic, avec une confirmation supplémentaire quand le rapprochement n'est pas certain. Une empreinte de la ligne empêche d'enregistrer deux fois le même virement. Il n'y a pas d'export comptable (D2).
+
+### D72. Changement d'IBAN
+Le mot de passe ressaisi est vérifié par une connexion jetable à Supabase Auth (aucune session conservée), limitée à 5 essais par quart d'heure. Le serveur appelle ensuite `update_bank_details` avec la clé secrète. Les e-mails partent juste après la réponse :
+- l'alerte A3 à l'administrateur ;
+- un e-mail aux clients dont la commande attend un virement.
+
+Le titulaire n'est pas prérempli tant que les coordonnées sont celles de démonstration. Le tableau de bord signale les coordonnées de démonstration.
+
+### D73. Clients et newsletter
+La page Clients fusionne acheteurs et comptes par e-mail : nombre de commandes, date de la dernière, compte, newsletter. Elle n'affiche ni montant dépensé ni classement (D2). L'export de la newsletter ne contient que les inscrits confirmés, avec la preuve du consentement : date, confirmation, origine, IP. Les exports CSV sont au format Excel français (« ; », BOM) et neutralisent les cellules qui commencent par « = + - @ ».
+
+### D74. Paramètres
+Les champs de la société sont obligatoires, car ils figurent sur les factures et les e-mails. Tant qu'une information n'est pas connue, on garde le texte « [À COMPLÉTER : …] ». Le délai de rétractation ne peut pas descendre sous 14 jours. Six annonces au plus dans le bandeau.
+
+### D75. Tests de la phase 9
+`supabase/tests/back_office.test.sql` vérifie le refus de toutes les fonctions d'administration pour un anonyme et pour un client, ainsi que le journal, les versions de pages, le relevé et l'IBAN (journal et alerte A3). Il s'exécute dans une transaction annulée : aucune donnée n'est conservée et aucun e-mail n'est envoyé.

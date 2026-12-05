@@ -840,7 +840,7 @@ async function buildContent(
       enabled: false,
       content: { title: "SUIVEZ-NOUS SUR INSTAGRAM", limit: 6 },
     },
-    { type: "reviews", enabled: false, content: { title: "ILS NOUS ONT FAIT CONFIANCE" } },
+
     {
       type: "faq",
       content: {

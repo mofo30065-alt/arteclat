@@ -7,6 +7,27 @@ test.describe("accès à l'administration", () => {
     await expect(page.getByText("Tableau de bord")).toHaveCount(0);
   });
 
+  for (const path of [
+    "/admin/parametres",
+    "/admin/parametres/banque",
+    "/admin/oeuvres",
+    "/admin/commandes/releve",
+    "/admin/journal",
+  ]) {
+    test(`404 sur ${path} sans session admin`, async ({ request }) => {
+      const response = await request.get(path);
+      expect(response.status()).toBe(404);
+    });
+  }
+
+  test("les exports CSV ne fuient pas sans session admin", async ({ request }) => {
+    for (const path of ["/admin/clients/export", "/admin/newsletter/export"]) {
+      const response = await request.get(path);
+      expect(response.status()).toBe(404);
+      expect(await response.text()).not.toContain("@");
+    }
+  });
+
   test("la connexion refuse un mauvais mot de passe sans dire si le compte existe", async ({
     page,
   }) => {

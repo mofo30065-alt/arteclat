@@ -118,13 +118,12 @@ describe("parseSections", () => {
     expect(s?.type === "how_to_buy" && s.steps[0]?.text).toBe(`Pendant 7 jours${NNBSP}!`);
   });
 
-  it("n'affiche les avis que s'il en existe de réels", () => {
-    expect(parseSection(row("reviews", { title: "Avis" }), vars)).toBeNull();
+  it("n'affiche jamais de section d'avis (D65)", () => {
     const s = parseSection(
       row("reviews", { title: "Avis", items: [{ author: "Claire", text: "Parfait" }] }),
       vars,
     );
-    expect(s?.type === "reviews" && s.items).toHaveLength(1);
+    expect(s).toBeNull();
   });
 
   it("tolère un contenu mal formé", () => {

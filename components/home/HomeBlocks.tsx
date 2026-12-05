@@ -7,7 +7,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { Accordion, AccordionItem } from "@/components/ui/Accordion";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { IconLock, IconSearch, IconTruck } from "@/components/ui/icons";
-import type { QA, Review, Step, Visual } from "@/lib/home/sections";
+import type { QA, Step, Visual } from "@/lib/home/sections";
 
 /* ------------------------------------------------------------------------------------------
    Briques communes
@@ -406,41 +406,6 @@ export function FaqSection({ id, title, items }: { id: string; title: string; it
           ))}
         </Accordion>
       </Reveal>
-    </HomeSection>
-  );
-}
-
-export function ReviewsSection({
-  id,
-  title,
-  items,
-}: {
-  id: string;
-  title: string;
-  items: Review[];
-}) {
-  const headingId = `titre-${id}`;
-  const date = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" });
-  return (
-    <HomeSection id={id} label={headingId}>
-      <SectionHeading id={headingId} title={title} />
-      <ul className="grid gap-6 md:grid-cols-3">
-        {items.map((r, i) => (
-          <li key={r.author + i}>
-            <Reveal index={i} as="figure" className="h-full bg-bg-alt p-8">
-              <blockquote className="text-[15px] leading-relaxed">« {r.text} »</blockquote>
-              <figcaption className="mt-5 text-[13px] font-semibold uppercase tracking-[0.1em]">
-                {r.author}
-                {r.date && !Number.isNaN(Date.parse(r.date)) && (
-                  <span className="block font-normal normal-case tracking-normal text-text-muted">
-                    {date.format(new Date(r.date))}
-                  </span>
-                )}
-              </figcaption>
-            </Reveal>
-          </li>
-        ))}
-      </ul>
     </HomeSection>
   );
 }

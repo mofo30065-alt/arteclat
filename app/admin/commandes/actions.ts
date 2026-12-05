@@ -106,7 +106,7 @@ export async function orderAction(
         p_order_id: id,
         p_delivered_on: text("delivered_on") || undefined,
       }));
-      done = "Commande marquée livrée. La demande d'avis partira dans 7 jours.";
+      done = "Commande marquée livrée.";
       break;
     case "refund": {
       const amount = parseEuros(text("amount"));

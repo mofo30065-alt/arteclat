@@ -39,8 +39,6 @@ import {
   type BankChange,
   CancelledEmail,
   cancelledSubject,
-  DeliveredEmail,
-  deliveredSubject,
   ExpiredEmail,
   expiredSubject,
   ExtendedEmail,
@@ -211,7 +209,6 @@ const builders: Record<string, (row: Row) => Promise<OutgoingEmail>> = {
   bank_details_updated: simple(bankUpdatedSubject, BankUpdatedEmail),
   order_cancelled: simple(cancelledSubject, CancelledEmail),
   order_shipped: simple(shippedSubject, ShippedEmail, true),
-  delivered_review: simple(deliveredSubject, DeliveredEmail, true),
   order_link: simple((o) => orderLinkSubject(o.number), OrderLinkEmail),
 
   async reservation_expired(row) {

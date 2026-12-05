@@ -54,7 +54,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Tout sauf les fichiers statiques, les images optimisées et les icônes.
-    "/((?!_next/static|_next/image|brand/|favicon.ico|icon.svg|apple-icon.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)$).*)",
+    // Tout sauf les fichiers statiques, les images optimisées, les icônes et la mesure d'audience.
+    "/((?!_next/static|_next/image|api/vue|brand/|favicon.ico|icon.svg|apple-icon.png|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)$).*)",
   ],
 };

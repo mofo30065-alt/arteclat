@@ -3,7 +3,7 @@
  * - en avançant l'horloge : relance à 48 h, puis la veille de l'échéance, puis annulation et
  *   remise en vente (avec l'alerte « de nouveau disponible ») ; chaque e-mail une seule fois ;
  * - confirmation de paiement (partiel puis complet) → facture numérotée sans trou ;
- * - expédition, livraison (demande d'avis à J+7), remboursement avec remise en vente ;
+ * - expédition, livraison, remboursement avec remise en vente ;
  * - rétractation → accusé de réception horodaté.
  *
  * L'horloge est avancée en reculant les dates de la seule commande de test (les autres commandes
@@ -259,16 +259,14 @@ describe.skipIf(!url || !key)("vie de la commande", () => {
     expect(shipped!.status).toBe("shipped");
     expect(count(await outbox(a.id), "order_shipped")).toBe(1);
 
-    // Livraison : la demande d'avis part 7 jours plus tard.
+    // Livraison : date enregistrée (point de départ de la rétractation) ; pas de demande d'avis (D65).
     const { data: delivered } = await db.rpc("mark_order_delivered", {
       p_order_id: a.id,
       p_delivered_on: today,
     });
     expect(delivered!.status).toBe("delivered");
-    const review = (await outbox(a.id)).find((r) => r.template === "delivered_review")!;
-    const delay =
-      new Date(review.send_after).getTime() - new Date(delivered!.delivered_at!).getTime();
-    expect(delay).toBe(7 * 24 * HOUR);
+    expect(delivered!.delivered_at).not.toBeNull();
+    expect(count(await outbox(a.id), "delivered_review")).toBe(0);
 
     // Remboursement total avec remise en vente : commande remboursée, œuvre disponible.
     const { error: tooMuch } = await db.rpc("refund_order", {

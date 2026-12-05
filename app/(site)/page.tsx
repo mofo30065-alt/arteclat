@@ -6,7 +6,6 @@ import {
   ArtworksSection,
   FaqSection,
   HowToBuySection,
-  ReviewsSection,
   SeoTextSection,
   VisualSection,
   type TileLayout,
@@ -181,8 +180,6 @@ function Section({
       );
     case "faq":
       return <FaqSection id={s.id} title={s.title} items={s.items} />;
-    case "reviews":
-      return <ReviewsSection id={s.id} title={s.title} items={s.items} />;
     case "seo_text":
       return <SeoTextSection id={s.id} title={s.title} items={s.items} />;
   }

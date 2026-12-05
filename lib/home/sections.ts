@@ -17,7 +17,6 @@ export type ArgumentBlock = {
 };
 export type QA = { question: string; answer: string; href: string | null };
 export type Step = { title: string; text: string };
-export type Review = { author: string; text: string; date: string | null };
 
 type Heading = { eyebrow: string | null; title: string; subtitle: string | null };
 type Cta = { ctaLabel: string | null; href: string | null };
@@ -40,7 +39,6 @@ export type HomeSection =
       })
   | ({ type: "how_to_buy"; id: string } & Cta & { title: string; steps: Step[] })
   | ({ type: "faq"; id: string } & Cta & { title: string; items: QA[] })
-  | { type: "reviews"; id: string; title: string; items: Review[] }
   | { type: "seo_text"; id: string; title: string; items: { title: string; html: string }[] };
 
 export type HomeRow = {
@@ -196,17 +194,6 @@ export function parseSection(row: HomeRow, vars: HomeVars): HomeSection | null {
         });
       return items.length ? { type: "faq", id, ...cta, title: heading.title, items } : null;
     }
-    case "reviews": {
-      // Avis réels uniquement, publiés depuis l'admin : section masquée tant qu'il n'y en a pas (8.16).
-      const items = list(c.items)
-        .filter(on)
-        .flatMap((r) => {
-          const author = text(r.author);
-          const body = text(r.text);
-          return author && body ? [{ author, text: body, date: raw(r.date) }] : [];
-        });
-      return items.length ? { type: "reviews", id, title: heading.title, items } : null;
-    }
     case "seo_text": {
       const items = list(c.items).flatMap((i) => {
         const title = text(i.title);
@@ -216,7 +203,8 @@ export function parseSection(row: HomeRow, vars: HomeVars): HomeSection | null {
       return items.length ? { type: "seo_text", id, title: heading.title, items } : null;
     }
     default:
-      // « instagram » : aucun compte relié au lancement (8.15) ; types inconnus ignorés.
+      // « instagram » : aucun compte relié au lancement (8.15) ; « reviews » : pas d'avis clients (D65) ;
+      // types inconnus ignorés.
       return null;
   }
 }

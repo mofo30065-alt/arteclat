@@ -389,31 +389,6 @@ export function ShippedEmail({ o, ctx, orderUrl, imageUrl }: Common) {
   );
 }
 
-export const deliveredSubject = () => "Votre œuvre est bien arrivée ?";
-
-export function DeliveredEmail({ o, ctx, imageUrl }: Common) {
-  return (
-    <EmailLayout preview="Votre avis nous intéresse" ctx={ctx}>
-      <Text style={s.p}>Bonjour {o.firstName},</Text>
-      <Text style={s.p}>
-        Votre œuvre est arrivée chez vous il y a quelques jours. Nous espérons qu&apos;elle vous
-        apporte autant de plaisir qu&apos;à nous.
-      </Text>
-      <Works lines={o.lines} imageUrl={imageUrl} />
-      <Text style={s.p}>
-        Votre avis compte : <strong>répondez simplement à cet e-mail</strong> pour nous dire ce que
-        vous en pensez. Avec votre accord, nous pourrons publier votre avis sur le site, avec votre
-        prénom et l&apos;initiale de votre nom.
-      </Text>
-      <Text style={s.p}>
-        Et si vous avez déjà trouvé sa place, une photo de l&apos;œuvre installée nous ferait très
-        plaisir (elle ne sera jamais publiée sans votre accord).
-      </Text>
-      <Help ctx={ctx} />
-    </EmailLayout>
-  );
-}
-
 // ---------------------------------------------------------------------------
 // 10. Rétractation — 11. Remboursement
 // ---------------------------------------------------------------------------

@@ -10,25 +10,25 @@ export type Database = {
     Tables: {
       artist_follows: {
         Row: {
-          last_notified_at: string | null;
           artist_id: string;
           created_at: string;
           email: string;
+          last_notified_at: string | null;
           user_id: string | null;
         };
         ComputedFields: never;
         Insert: {
-          last_notified_at?: string | null;
           artist_id: string;
           created_at?: string;
           email: string;
+          last_notified_at?: string | null;
           user_id?: string | null;
         };
         Update: {
-          last_notified_at?: string | null;
           artist_id?: string;
           created_at?: string;
           email?: string;
+          last_notified_at?: string | null;
           user_id?: string | null;
         };
         Relationships: [
@@ -919,15 +919,13 @@ export type Database = {
       orders: {
         Row: {
           accepted_terms_at: string;
-          certificate_paths: Json | null;
-          refunded_at: string | null;
-          refunded_cents: number;
           access_token: string;
           amount_received_cents: number;
           billing_address: NonNullable<Json>;
           cancel_reason: string | null;
           cancelled_at: string | null;
           carrier: string | null;
+          certificate_paths: Json | null;
           company: Json | null;
           created_at: string;
           customer_note: string | null;
@@ -946,6 +944,8 @@ export type Database = {
           payment_reference: string;
           phone: string | null;
           proforma_path: string | null;
+          refunded_at: string | null;
+          refunded_cents: number;
           reminder_48h_sent_at: string | null;
           reminder_last_day_sent_at: string | null;
           reserved_until: string;
@@ -964,15 +964,13 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           accepted_terms_at: string;
-          certificate_paths?: Json | null;
-          refunded_at?: string | null;
-          refunded_cents?: number;
           access_token?: string;
           amount_received_cents?: number;
           billing_address: NonNullable<Json>;
           cancel_reason?: string | null;
           cancelled_at?: string | null;
           carrier?: string | null;
+          certificate_paths?: Json | null;
           company?: Json | null;
           created_at?: string;
           customer_note?: string | null;
@@ -991,6 +989,8 @@ export type Database = {
           payment_reference: string;
           phone?: string | null;
           proforma_path?: string | null;
+          refunded_at?: string | null;
+          refunded_cents?: number;
           reminder_48h_sent_at?: string | null;
           reminder_last_day_sent_at?: string | null;
           reserved_until: string;
@@ -1008,15 +1008,13 @@ export type Database = {
         };
         Update: {
           accepted_terms_at?: string;
-          certificate_paths?: Json | null;
-          refunded_at?: string | null;
-          refunded_cents?: number;
           access_token?: string;
           amount_received_cents?: number;
           billing_address?: NonNullable<Json>;
           cancel_reason?: string | null;
           cancelled_at?: string | null;
           carrier?: string | null;
+          certificate_paths?: Json | null;
           company?: Json | null;
           created_at?: string;
           customer_note?: string | null;
@@ -1035,6 +1033,8 @@ export type Database = {
           payment_reference?: string;
           phone?: string | null;
           proforma_path?: string | null;
+          refunded_at?: string | null;
+          refunded_cents?: number;
           reminder_48h_sent_at?: string | null;
           reminder_last_day_sent_at?: string | null;
           reserved_until?: string;
@@ -1051,6 +1051,48 @@ export type Database = {
           user_id?: string | null;
         };
         Relationships: [];
+      };
+      page_versions: {
+        Row: {
+          body_html: string | null;
+          created_at: string;
+          id: number;
+          seo: Json | null;
+          slug: string;
+          title: string;
+          updated_by: string | null;
+          version: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          body_html?: string | null;
+          created_at?: string;
+          id?: never;
+          seo?: Json | null;
+          slug: string;
+          title: string;
+          updated_by?: string | null;
+          version: number;
+        };
+        Update: {
+          body_html?: string | null;
+          created_at?: string;
+          id?: never;
+          seo?: Json | null;
+          slug?: string;
+          title?: string;
+          updated_by?: string | null;
+          version?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "page_versions_slug_fkey";
+            columns: ["slug"];
+            isOneToOne: false;
+            referencedRelation: "pages";
+            referencedColumns: ["slug"];
+          },
+        ];
       };
       page_views: {
         Row: {
@@ -1159,6 +1201,7 @@ export type Database = {
           note: string | null;
           order_id: string;
           received_on: string;
+          statement_line: string | null;
           transfer_type: string | null;
         };
         ComputedFields: never;
@@ -1170,6 +1213,7 @@ export type Database = {
           note?: string | null;
           order_id: string;
           received_on: string;
+          statement_line?: string | null;
           transfer_type?: string | null;
         };
         Update: {
@@ -1180,6 +1224,7 @@ export type Database = {
           note?: string | null;
           order_id?: string;
           received_on?: string;
+          statement_line?: string | null;
           transfer_type?: string | null;
         };
         Relationships: [
@@ -1447,48 +1492,124 @@ export type Database = {
       };
     };
     Functions: {
-      add_order_note: { Args: { p_body: string; p_order_id: string }; Returns: undefined };
-      claim_my_orders: { Args: Record<PropertyKey, never>; Returns: number };
-      extend_reservation: {
-        Args: { p_days: number; p_order_id: string };
-        Returns: Database["public"]["Tables"]["orders"]["Row"];
+      add_order_note: {
+        Args: { p_body: string; p_order_id: string };
+        Returns: undefined;
       };
-      mark_order_delivered: {
-        Args: { p_delivered_on?: string; p_order_id: string };
-        Returns: Database["public"]["Tables"]["orders"]["Row"];
+      admin_customers: {
+        Args: { p_limit?: number; p_search?: string };
+        Returns: {
+          account_created_at: string;
+          email: string;
+          first_name: string;
+          has_account: boolean;
+          last_name: string;
+          last_order_at: string;
+          newsletter: boolean;
+          orders_count: number;
+        }[];
       };
-      mark_order_preparing: {
-        Args: { p_order_id: string };
-        Returns: Database["public"]["Tables"]["orders"]["Row"];
-      };
-      queue_artist_digests: { Args: { p_now?: string }; Returns: number };
-      reactivate_order: {
-        Args: { p_order_id: string };
-        Returns: Database["public"]["Tables"]["orders"]["Row"];
-      };
-      refund_order: {
-        Args: {
-          p_amount_cents: number;
-          p_note?: string;
-          p_order_id: string;
-          p_refunded_on?: string;
-          p_restock?: boolean;
+      admin_mark_artwork_sold: {
+        Args: { p_artwork_id: string };
+        Returns: {
+          accordions: Json | null;
+          artist_id: string;
+          catalogue_id: string;
+          certificate_number: string | null;
+          colors: string[];
+          compare_at_cents: number | null;
+          created_at: string;
+          depth_cm: number | null;
+          description_html: string | null;
+          edition_number: string | null;
+          edition_size: number | null;
+          format: string | null;
+          height_cm: number | null;
+          id: string;
+          kind: Database["public"]["Enums"]["artwork_kind"];
+          orientation: string | null;
+          price_cents: number;
+          published_at: string | null;
+          reference: string | null;
+          reserved_order_id: string | null;
+          reserved_until: string | null;
+          search: unknown;
+          seo_description: string | null;
+          seo_title: string | null;
+          signature: string | null;
+          slug: string;
+          source_url: string | null;
+          status: Database["public"]["Enums"]["artwork_status"];
+          stock: number;
+          style: string | null;
+          subject: string | null;
+          summary_html: string | null;
+          support: string | null;
+          tags: string[];
+          technique: string | null;
+          title: string;
+          type_label: string | null;
+          updated_at: string;
+          width_cm: number | null;
         };
-        Returns: Database["public"]["Tables"]["orders"]["Row"];
-      };
-      send_payment_reminder: {
-        Args: { p_order_id: string };
-        Returns: Database["public"]["Tables"]["orders"]["Row"];
-      };
-      ship_order: {
-        Args: {
-          p_carrier: string;
-          p_order_id: string;
-          p_tracking_number: string;
-          p_tracking_url?: string;
+        SetofOptions: {
+          from: "*";
+          to: "artworks";
+          isOneToOne: true;
+          isSetofReturn: false;
         };
-        Returns: Database["public"]["Tables"]["orders"]["Row"];
       };
+      admin_release_artwork: {
+        Args: { p_artwork_id: string };
+        Returns: {
+          accordions: Json | null;
+          artist_id: string;
+          catalogue_id: string;
+          certificate_number: string | null;
+          colors: string[];
+          compare_at_cents: number | null;
+          created_at: string;
+          depth_cm: number | null;
+          description_html: string | null;
+          edition_number: string | null;
+          edition_size: number | null;
+          format: string | null;
+          height_cm: number | null;
+          id: string;
+          kind: Database["public"]["Enums"]["artwork_kind"];
+          orientation: string | null;
+          price_cents: number;
+          published_at: string | null;
+          reference: string | null;
+          reserved_order_id: string | null;
+          reserved_until: string | null;
+          search: unknown;
+          seo_description: string | null;
+          seo_title: string | null;
+          signature: string | null;
+          slug: string;
+          source_url: string | null;
+          status: Database["public"]["Enums"]["artwork_status"];
+          stock: number;
+          style: string | null;
+          subject: string | null;
+          summary_html: string | null;
+          support: string | null;
+          tags: string[];
+          technique: string | null;
+          title: string;
+          type_label: string | null;
+          updated_at: string;
+          width_cm: number | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "artworks";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_visit_stats: { Args: { p_days?: number }; Returns: Json };
       cancel_order: {
         Args: { p_order_id: string; p_reason?: string };
         Returns: {
@@ -1499,6 +1620,7 @@ export type Database = {
           cancel_reason: string | null;
           cancelled_at: string | null;
           carrier: string | null;
+          certificate_paths: Json | null;
           company: Json | null;
           created_at: string;
           customer_note: string | null;
@@ -1517,6 +1639,8 @@ export type Database = {
           payment_reference: string;
           phone: string | null;
           proforma_path: string | null;
+          refunded_at: string | null;
+          refunded_cents: number;
           reminder_48h_sent_at: string | null;
           reminder_last_day_sent_at: string | null;
           reserved_until: string;
@@ -1539,6 +1663,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      claim_my_orders: { Args: Record<PropertyKey, never>; Returns: number };
       confirm_payment: {
         Args: {
           p_amount_cents: number;
@@ -1555,6 +1680,7 @@ export type Database = {
           cancel_reason: string | null;
           cancelled_at: string | null;
           carrier: string | null;
+          certificate_paths: Json | null;
           company: Json | null;
           created_at: string;
           customer_note: string | null;
@@ -1573,6 +1699,67 @@ export type Database = {
           payment_reference: string;
           phone: string | null;
           proforma_path: string | null;
+          refunded_at: string | null;
+          refunded_cents: number;
+          reminder_48h_sent_at: string | null;
+          reminder_last_day_sent_at: string | null;
+          reserved_until: string;
+          shipped_at: string | null;
+          shipping_address: NonNullable<Json>;
+          shipping_cents: number;
+          status: Database["public"]["Enums"]["order_status"];
+          subtotal_cents: number;
+          terms_version: string;
+          total_cents: number;
+          tracking_number: string | null;
+          tracking_url: string | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "orders";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      confirm_statement_payment: {
+        Args: {
+          p_amount_cents: number;
+          p_label?: string;
+          p_line_key: string;
+          p_order_id: string;
+          p_received_on: string;
+        };
+        Returns: {
+          accepted_terms_at: string;
+          access_token: string;
+          amount_received_cents: number;
+          billing_address: NonNullable<Json>;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          carrier: string | null;
+          certificate_paths: Json | null;
+          company: Json | null;
+          created_at: string;
+          customer_note: string | null;
+          delivered_at: string | null;
+          discount_cents: number;
+          email: string;
+          first_name: string | null;
+          gift_card_code: string | null;
+          id: string;
+          invoice_number: string | null;
+          invoice_path: string | null;
+          last_name: string | null;
+          marketing: Json | null;
+          number: string;
+          paid_at: string | null;
+          payment_reference: string;
+          phone: string | null;
+          proforma_path: string | null;
+          refunded_at: string | null;
+          refunded_cents: number;
           reminder_48h_sent_at: string | null;
           reminder_last_day_sent_at: string | null;
           reserved_until: string;
@@ -1611,6 +1798,7 @@ export type Database = {
           cancel_reason: string | null;
           cancelled_at: string | null;
           carrier: string | null;
+          certificate_paths: Json | null;
           company: Json | null;
           created_at: string;
           customer_note: string | null;
@@ -1629,6 +1817,167 @@ export type Database = {
           payment_reference: string;
           phone: string | null;
           proforma_path: string | null;
+          refunded_at: string | null;
+          refunded_cents: number;
+          reminder_48h_sent_at: string | null;
+          reminder_last_day_sent_at: string | null;
+          reserved_until: string;
+          shipped_at: string | null;
+          shipping_address: NonNullable<Json>;
+          shipping_cents: number;
+          status: Database["public"]["Enums"]["order_status"];
+          subtotal_cents: number;
+          terms_version: string;
+          total_cents: number;
+          tracking_number: string | null;
+          tracking_url: string | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "orders";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      extend_reservation: {
+        Args: { p_days: number; p_order_id: string };
+        Returns: {
+          accepted_terms_at: string;
+          access_token: string;
+          amount_received_cents: number;
+          billing_address: NonNullable<Json>;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          carrier: string | null;
+          certificate_paths: Json | null;
+          company: Json | null;
+          created_at: string;
+          customer_note: string | null;
+          delivered_at: string | null;
+          discount_cents: number;
+          email: string;
+          first_name: string | null;
+          gift_card_code: string | null;
+          id: string;
+          invoice_number: string | null;
+          invoice_path: string | null;
+          last_name: string | null;
+          marketing: Json | null;
+          number: string;
+          paid_at: string | null;
+          payment_reference: string;
+          phone: string | null;
+          proforma_path: string | null;
+          refunded_at: string | null;
+          refunded_cents: number;
+          reminder_48h_sent_at: string | null;
+          reminder_last_day_sent_at: string | null;
+          reserved_until: string;
+          shipped_at: string | null;
+          shipping_address: NonNullable<Json>;
+          shipping_cents: number;
+          status: Database["public"]["Enums"]["order_status"];
+          subtotal_cents: number;
+          terms_version: string;
+          total_cents: number;
+          tracking_number: string | null;
+          tracking_url: string | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "orders";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      mark_order_delivered: {
+        Args: { p_delivered_on?: string; p_order_id: string };
+        Returns: {
+          accepted_terms_at: string;
+          access_token: string;
+          amount_received_cents: number;
+          billing_address: NonNullable<Json>;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          carrier: string | null;
+          certificate_paths: Json | null;
+          company: Json | null;
+          created_at: string;
+          customer_note: string | null;
+          delivered_at: string | null;
+          discount_cents: number;
+          email: string;
+          first_name: string | null;
+          gift_card_code: string | null;
+          id: string;
+          invoice_number: string | null;
+          invoice_path: string | null;
+          last_name: string | null;
+          marketing: Json | null;
+          number: string;
+          paid_at: string | null;
+          payment_reference: string;
+          phone: string | null;
+          proforma_path: string | null;
+          refunded_at: string | null;
+          refunded_cents: number;
+          reminder_48h_sent_at: string | null;
+          reminder_last_day_sent_at: string | null;
+          reserved_until: string;
+          shipped_at: string | null;
+          shipping_address: NonNullable<Json>;
+          shipping_cents: number;
+          status: Database["public"]["Enums"]["order_status"];
+          subtotal_cents: number;
+          terms_version: string;
+          total_cents: number;
+          tracking_number: string | null;
+          tracking_url: string | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "orders";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      mark_order_preparing: {
+        Args: { p_order_id: string };
+        Returns: {
+          accepted_terms_at: string;
+          access_token: string;
+          amount_received_cents: number;
+          billing_address: NonNullable<Json>;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          carrier: string | null;
+          certificate_paths: Json | null;
+          company: Json | null;
+          created_at: string;
+          customer_note: string | null;
+          delivered_at: string | null;
+          discount_cents: number;
+          email: string;
+          first_name: string | null;
+          gift_card_code: string | null;
+          id: string;
+          invoice_number: string | null;
+          invoice_path: string | null;
+          last_name: string | null;
+          marketing: Json | null;
+          number: string;
+          paid_at: string | null;
+          payment_reference: string;
+          phone: string | null;
+          proforma_path: string | null;
+          refunded_at: string | null;
+          refunded_cents: number;
           reminder_48h_sent_at: string | null;
           reminder_last_day_sent_at: string | null;
           reserved_until: string;
@@ -1653,9 +2002,122 @@ export type Database = {
       };
       process_reservations: { Args: { p_now?: string }; Returns: Json };
       public_settings: { Args: Record<PropertyKey, never>; Returns: Json };
+      queue_artist_digests: { Args: { p_now?: string }; Returns: number };
       rate_limit_hit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number };
         Returns: boolean;
+      };
+      reactivate_order: {
+        Args: { p_order_id: string };
+        Returns: {
+          accepted_terms_at: string;
+          access_token: string;
+          amount_received_cents: number;
+          billing_address: NonNullable<Json>;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          carrier: string | null;
+          certificate_paths: Json | null;
+          company: Json | null;
+          created_at: string;
+          customer_note: string | null;
+          delivered_at: string | null;
+          discount_cents: number;
+          email: string;
+          first_name: string | null;
+          gift_card_code: string | null;
+          id: string;
+          invoice_number: string | null;
+          invoice_path: string | null;
+          last_name: string | null;
+          marketing: Json | null;
+          number: string;
+          paid_at: string | null;
+          payment_reference: string;
+          phone: string | null;
+          proforma_path: string | null;
+          refunded_at: string | null;
+          refunded_cents: number;
+          reminder_48h_sent_at: string | null;
+          reminder_last_day_sent_at: string | null;
+          reserved_until: string;
+          shipped_at: string | null;
+          shipping_address: NonNullable<Json>;
+          shipping_cents: number;
+          status: Database["public"]["Enums"]["order_status"];
+          subtotal_cents: number;
+          terms_version: string;
+          total_cents: number;
+          tracking_number: string | null;
+          tracking_url: string | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "orders";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      refund_order: {
+        Args: {
+          p_amount_cents: number;
+          p_note?: string;
+          p_order_id: string;
+          p_refunded_on?: string;
+          p_restock?: boolean;
+        };
+        Returns: {
+          accepted_terms_at: string;
+          access_token: string;
+          amount_received_cents: number;
+          billing_address: NonNullable<Json>;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          carrier: string | null;
+          certificate_paths: Json | null;
+          company: Json | null;
+          created_at: string;
+          customer_note: string | null;
+          delivered_at: string | null;
+          discount_cents: number;
+          email: string;
+          first_name: string | null;
+          gift_card_code: string | null;
+          id: string;
+          invoice_number: string | null;
+          invoice_path: string | null;
+          last_name: string | null;
+          marketing: Json | null;
+          number: string;
+          paid_at: string | null;
+          payment_reference: string;
+          phone: string | null;
+          proforma_path: string | null;
+          refunded_at: string | null;
+          refunded_cents: number;
+          reminder_48h_sent_at: string | null;
+          reminder_last_day_sent_at: string | null;
+          reserved_until: string;
+          shipped_at: string | null;
+          shipping_address: NonNullable<Json>;
+          shipping_cents: number;
+          status: Database["public"]["Enums"]["order_status"];
+          subtotal_cents: number;
+          terms_version: string;
+          total_cents: number;
+          tracking_number: string | null;
+          tracking_url: string | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "orders";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       request_withdrawal: {
         Args: {
@@ -1671,6 +2133,117 @@ export type Database = {
       search_catalog: {
         Args: { max_artworks?: number; q: string };
         Returns: Json;
+      };
+      send_payment_reminder: {
+        Args: { p_order_id: string };
+        Returns: {
+          accepted_terms_at: string;
+          access_token: string;
+          amount_received_cents: number;
+          billing_address: NonNullable<Json>;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          carrier: string | null;
+          certificate_paths: Json | null;
+          company: Json | null;
+          created_at: string;
+          customer_note: string | null;
+          delivered_at: string | null;
+          discount_cents: number;
+          email: string;
+          first_name: string | null;
+          gift_card_code: string | null;
+          id: string;
+          invoice_number: string | null;
+          invoice_path: string | null;
+          last_name: string | null;
+          marketing: Json | null;
+          number: string;
+          paid_at: string | null;
+          payment_reference: string;
+          phone: string | null;
+          proforma_path: string | null;
+          refunded_at: string | null;
+          refunded_cents: number;
+          reminder_48h_sent_at: string | null;
+          reminder_last_day_sent_at: string | null;
+          reserved_until: string;
+          shipped_at: string | null;
+          shipping_address: NonNullable<Json>;
+          shipping_cents: number;
+          status: Database["public"]["Enums"]["order_status"];
+          subtotal_cents: number;
+          terms_version: string;
+          total_cents: number;
+          tracking_number: string | null;
+          tracking_url: string | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "orders";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      ship_order: {
+        Args: {
+          p_carrier: string;
+          p_order_id: string;
+          p_tracking_number: string;
+          p_tracking_url?: string;
+        };
+        Returns: {
+          accepted_terms_at: string;
+          access_token: string;
+          amount_received_cents: number;
+          billing_address: NonNullable<Json>;
+          cancel_reason: string | null;
+          cancelled_at: string | null;
+          carrier: string | null;
+          certificate_paths: Json | null;
+          company: Json | null;
+          created_at: string;
+          customer_note: string | null;
+          delivered_at: string | null;
+          discount_cents: number;
+          email: string;
+          first_name: string | null;
+          gift_card_code: string | null;
+          id: string;
+          invoice_number: string | null;
+          invoice_path: string | null;
+          last_name: string | null;
+          marketing: Json | null;
+          number: string;
+          paid_at: string | null;
+          payment_reference: string;
+          phone: string | null;
+          proforma_path: string | null;
+          refunded_at: string | null;
+          refunded_cents: number;
+          reminder_48h_sent_at: string | null;
+          reminder_last_day_sent_at: string | null;
+          reserved_until: string;
+          shipped_at: string | null;
+          shipping_address: NonNullable<Json>;
+          shipping_cents: number;
+          status: Database["public"]["Enums"]["order_status"];
+          subtotal_cents: number;
+          terms_version: string;
+          total_cents: number;
+          tracking_number: string | null;
+          tracking_url: string | null;
+          updated_at: string;
+          user_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "orders";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       update_bank_details: {
         Args: {
