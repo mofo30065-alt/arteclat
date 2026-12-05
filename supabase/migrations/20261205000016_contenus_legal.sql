@@ -63,7 +63,7 @@ $html$, '{"description": "Comment acheter une œuvre sur Art Éclat : choix, com
 <ul>
 <li>Aucune donnée de carte bancaire à saisir sur Internet.</li>
 <li>Pas de frais de notre part : le virement est le plus souvent gratuit depuis votre banque en ligne.</li>
-<li>Votre paiement va directement sur le compte de {{raison_sociale}}, sans intermédiaire.</li>
+<li>Votre paiement va directement chez {{raison_sociale}}.</li>
 </ul>
 <h2>Vos droits restent les mêmes</h2>
 <p>Vous disposez de {{retractation_jours}} jours après réception pour changer d'avis, directement en ligne via le lien <a href="/renoncer-au-contrat">Renoncer au contrat ici</a>. Vous êtes alors remboursé par virement, frais de livraison inclus, dans les 14 jours. Les garanties légales de conformité et contre les vices cachés s'appliquent.</p>
