@@ -53,7 +53,7 @@ $html$, '{"description": "Comment acheter une œuvre sur Art Éclat : choix, com
 <h2>2. Vous recevez nos coordonnées bancaires</h2>
 <p>Elles s'affichent immédiatement à l'écran et vous sont envoyées par e-mail, avec une facture proforma : bénéficiaire, IBAN, BIC, montant exact et une référence unique à indiquer dans le motif du virement.</p>
 <h2>3. Vous faites le virement depuis votre banque</h2>
-<p>Depuis votre application ou votre espace bancaire, ajoutez le bénéficiaire « {{raison_sociale}} ». Votre banque vérifie automatiquement que ce nom correspond bien à l'IBAN : vous devez voir une confirmation de correspondance. Indiquez la référence de commande dans le motif.</p>
+<p>Depuis votre application ou votre espace bancaire, ajoutez le bénéficiaire en recopiant exactement le nom du titulaire du compte indiqué lors du paiement. Votre banque vérifie automatiquement que ce nom correspond bien à l'IBAN : vous devez voir une confirmation de correspondance. Indiquez la référence de commande dans le motif.</p>
 <p><em>Astuce : choisissez le virement instantané. Depuis janvier 2025, il ne peut pas coûter plus cher qu'un virement classique, et votre paiement nous parvient en quelques secondes.</em></p>
 <h2>4. Nous confirmons la réception et préparons votre œuvre</h2>
 <p>Vous recevez un e-mail dès que votre paiement est enregistré, avec votre facture. L'œuvre est emballée avec soin et expédiée sous {{delai_expedition}}, assurée pendant le transport.</p>
@@ -243,7 +243,7 @@ from (values
   ('Commande et paiement', 'J''ai oublié d''indiquer la référence de commande avec mon paiement.',
    '<p>Pas d''inquiétude : envoyez-nous votre numéro de commande à {{email}} et nous rapprochons votre paiement manuellement.</p>', 3),
   ('Commande et paiement', 'Ma banque m''indique que le nom du bénéficiaire ne correspond pas.',
-   '<p>N''envoyez pas le paiement et contactez-nous immédiatement au {{telephone}} ou à {{email}}. Le bénéficiaire exact est « {{raison_sociale}} ».</p>', 4),
+   '<p>N''envoyez pas le paiement et contactez-nous immédiatement au {{telephone}} ou à {{email}}. Le bénéficiaire exact est le titulaire du compte indiqué dans vos instructions de virement.</p>', 4),
   ('Commande et paiement', 'Puis-je annuler ma commande ?',
    '<p>Oui. Tant qu''elle n''est pas payée, vous l''annulez en deux clics depuis votre page de commande : vous n''avez rien à payer et l''œuvre est remise en vente. Après le paiement, vous pouvez exercer votre droit de rétractation.</p>', 5),
   ('Livraison', 'Quels sont les frais et délais de livraison ?',
