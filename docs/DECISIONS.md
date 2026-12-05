@@ -407,3 +407,6 @@ La ligne basse affiche la raison sociale et le SIRET (13.1), et le lien « Véri
 
 ### D86. Page de commande rendue à la demande
 `npm run build` échouait sur `/commande/confirmation/[numero]` (depuis la phase 7) : l'en-tête, le bouton WhatsApp et la mesure des visites lisent l'adresse de la page, inconnue au moment du précalcul pour une page à paramètre sans liste préalable. Cette page est privée (numéro + jeton) : elle est désormais rendue à la demande (`instant = false`), comme l'espace client et l'admin. Une page de contenu inexistante (`/pages/…`) affiche la page introuvable avec `noindex` ; le code HTTP reste 200 (rendu en flux), comme pour les fiches œuvres.
+
+### D87. Pas de Cloudflare Turnstile (décision du propriétaire)
+Le propriétaire ne veut pas de protection anti-robot externe. Les clés `NEXT_PUBLIC_TURNSTILE_SITE_KEY` et `TURNSTILE_SECRET_KEY` restent vides : `verifyTurnstile` laisse alors passer. Restent actifs : la limitation de débit par adresse IP (commande, espace client, contact) et les champs pièges invisibles (contact, newsletter, alertes œuvre). Turnstile peut être réactivé plus tard en renseignant les deux clés, sans changement de code.
