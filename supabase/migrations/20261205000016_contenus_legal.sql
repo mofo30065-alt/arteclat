@@ -163,7 +163,7 @@ $html$, '{"description": "Mentions légales du site Art Éclat : éditeur, direc
 <h2>11. Données personnelles</h2>
 <p>Les données du Client sont traitées pour la gestion de sa commande, conformément à notre <a href="/legal/confidentialite">politique de confidentialité</a>.</p>
 <h2>12. Médiation de la consommation</h2>
-<p>En cas de litige, le Client adresse d'abord une réclamation écrite au Vendeur. À défaut de solution, il peut recourir gratuitement au médiateur de la consommation : {{mediateur}}, {{mediateur_site}}.</p>
+<p>En cas de litige, le Client adresse d'abord une réclamation écrite au Vendeur, à {{email}}. À défaut de solution amiable, il peut recourir gratuitement à un médiateur de la consommation (liste officielle sur <a href="https://www.economie.gouv.fr/mediation-conso">economie.gouv.fr/mediation-conso</a>) ou saisir la juridiction compétente.</p>
 <h2>13. Droit applicable</h2>
 <p>Les présentes CGV sont soumises au droit français. Le Client consommateur conserve la protection que lui assurent les dispositions impératives de la loi de son pays de résidence.</p>
 <h2>Annexe : formulaire type de rétractation</h2>

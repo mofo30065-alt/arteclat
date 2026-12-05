@@ -352,7 +352,8 @@ export function CheckoutForm({
               value={form.email}
               onChange={(ev) => set("email")(ev.target.value)}
               error={e.email}
-              hint="Vos coordonnées de paiement et votre facture proforma y seront envoyées."
+              placeholder="marie.dupont@gmail.com"
+              hint="Vos coordonnées de paiement et votre facture proforma y seront envoyées. Exemple : marie.dupont@gmail.com"
             />
             <EmailSuggestion email={form.email} onAccept={set("email")} />
           </div>
@@ -365,13 +366,15 @@ export function CheckoutForm({
             value={form.phone}
             onChange={(ev) => set("phone")(ev.target.value)}
             error={e.phone}
-            hint="Utile au transporteur pour la livraison. Format français ou international (+…)."
+            placeholder="06 12 34 56 78"
+            hint="Utile au transporteur pour la livraison. Exemples : 06 12 34 56 78 (France) ou +32 470 12 34 56 (étranger, avec l'indicatif du pays)."
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
               id="f-first_name"
               label="Prénom"
               autoComplete="given-name"
+              placeholder="Marie"
               value={form.first_name}
               onChange={(ev) => set("first_name")(ev.target.value)}
               error={e.first_name}
@@ -380,6 +383,7 @@ export function CheckoutForm({
               id="f-last_name"
               label="Nom"
               autoComplete="family-name"
+              placeholder="Dupont"
               value={form.last_name}
               onChange={(ev) => set("last_name")(ev.target.value)}
               error={e.last_name}
@@ -432,6 +436,7 @@ export function CheckoutForm({
                   id="f-billing-first_name"
                   label="Prénom"
                   autoComplete="billing given-name"
+                  placeholder="Marie"
                   value={form.billing.first_name}
                   onChange={(ev) => setAddr("billing")("first_name")(ev.target.value)}
                   error={e["billing.first_name"]}
@@ -440,6 +445,7 @@ export function CheckoutForm({
                   id="f-billing-last_name"
                   label="Nom"
                   autoComplete="billing family-name"
+                  placeholder="Dupont"
                   value={form.billing.last_name}
                   onChange={(ev) => setAddr("billing")("last_name")(ev.target.value)}
                   error={e["billing.last_name"]}
@@ -481,6 +487,7 @@ export function CheckoutForm({
                 id="f-company_name"
                 label="Société (facultatif)"
                 autoComplete="organization"
+                placeholder="Atelier Dupont SARL"
                 value={form.company_name}
                 onChange={(ev) => set("company_name")(ev.target.value)}
                 error={e.company_name}
@@ -491,6 +498,8 @@ export function CheckoutForm({
                 value={form.company_vat}
                 onChange={(ev) => set("company_vat")(ev.target.value)}
                 error={e.company_vat}
+                placeholder="FR12345678901"
+                hint="Les 2 lettres du pays puis le numéro. Exemple : FR12345678901"
               />
             </div>
           )}
@@ -568,6 +577,7 @@ export function CheckoutForm({
                   label="Code carte cadeau"
                   className="flex-1"
                   autoComplete="off"
+                  placeholder="Tel qu'indiqué sur votre carte"
                   value={gift.code}
                   onChange={(ev) =>
                     setGift((g) => ({ ...g, code: ev.target.value, applied: null, error: null }))
@@ -846,6 +856,12 @@ function AddressFields({
         enabled={value.country === "FR"}
         error={e[`${prefix}.line1`]}
         autoComplete={`${ac}address-line1`}
+        placeholder="12 rue de la République"
+        hint={
+          value.country === "FR"
+            ? "Numéro et nom de la rue, puis choisissez l'adresse proposée. Exemple : 12 rue de la République"
+            : "Numéro et nom de la rue. Exemple : 12 rue de la République"
+        }
       />
       <Field
         id={id("line2")}
@@ -854,13 +870,16 @@ function AddressFields({
         value={value.line2}
         onChange={(ev) => set("line2")(ev.target.value)}
         error={e[`${prefix}.line2`]}
-        hint="Bâtiment, étage, code d'accès…"
+        placeholder="Bât. B, 3e étage, code 4521"
+        hint="Bâtiment, étage, code d'accès, nom sur l'interphone… Exemple : Bât. B, 3e étage, code 4521"
       />
       <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
         <Field
           id={id("postal_code")}
           label="Code postal"
           autoComplete={`${ac}postal-code`}
+          inputMode={value.country === "FR" ? "numeric" : undefined}
+          placeholder="75011"
           value={value.postal_code}
           onChange={(ev) => set("postal_code")(ev.target.value)}
           error={e[`${prefix}.postal_code`]}
@@ -869,6 +888,7 @@ function AddressFields({
           id={id("city")}
           label="Ville"
           autoComplete={`${ac}address-level2`}
+          placeholder="Paris"
           value={value.city}
           onChange={(ev) => set("city")(ev.target.value)}
           error={e[`${prefix}.city`]}

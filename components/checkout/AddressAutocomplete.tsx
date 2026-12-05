@@ -45,6 +45,8 @@ export function AddressAutocomplete({
   enabled,
   error,
   autoComplete,
+  placeholder,
+  hint,
 }: {
   id: string;
   label: string;
@@ -54,6 +56,8 @@ export function AddressAutocomplete({
   enabled: boolean;
   error?: string;
   autoComplete: string;
+  placeholder?: string;
+  hint?: string;
 }) {
   const listId = useId();
   const [items, setItems] = useState<AddressSuggestion[]>([]);
@@ -90,6 +94,7 @@ export function AddressAutocomplete({
   }
 
   const errorId = error ? `${id}-error` : undefined;
+  const hintId = hint ? `${id}-hint` : undefined;
   return (
     <div className="relative flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-semibold">
@@ -104,8 +109,9 @@ export function AddressAutocomplete({
         aria-controls={enabled ? listId : undefined}
         aria-activedescendant={shown && active >= 0 ? `${listId}-${active}` : undefined}
         aria-invalid={error ? true : undefined}
-        aria-describedby={errorId}
+        aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
         autoComplete={autoComplete}
+        placeholder={placeholder}
         value={value}
         onChange={(e) => {
           typed.current = true;
@@ -158,6 +164,11 @@ export function AddressAutocomplete({
             </li>
           ))}
         </ul>
+      )}
+      {hint && (
+        <p id={hintId} className="text-[13px] text-text-muted">
+          {hint}
+        </p>
       )}
       {error && (
         <p id={errorId} className="text-[13px] text-error">
